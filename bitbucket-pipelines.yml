@@ -1,0 +1,109 @@
+image: maven:3.9.9-amazoncorretto-23
+
+definitions:
+  caches:
+    sonar: /root/.sonar/cache
+
+pipelines:
+
+  default:
+     - step:
+        name: Build
+        size: 1x
+        max-time: 20
+        oidc: true 
+        caches:
+          - maven
+          - sonar
+        script:
+          - yum -y -q install unzip git
+          - curl -s "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && unzip -q awscliv2.zip && ./aws/install && aws --version
+          - export AWS_WEB_IDENTITY_TOKEN_FILE=$(pwd)/web-identity-token
+          - echo $BITBUCKET_STEP_OIDC_TOKEN > $(pwd)/web-identity-token
+          - aws configure --profile codeartifact set role_arn ${AWS_OIDC_CODEARTIFACT_ROLE_ARN}
+          - aws configure --profile codeartifact set web_identity_token_file ${AWS_WEB_IDENTITY_TOKEN_FILE}
+          - aws configure --profile codeartifact set region "$AWS_REGION"
+          - aws sts get-caller-identity --profile codeartifact
+          - codeartifact_token=$(env AWS_DEFAULT_REGION=$AWS_DEFAULT_REGION aws codeartifact --profile codeartifact get-authorization-token --domain brs --domain-owner 364694767036 --query authorizationToken --output text)
+          - echo "<settings><servers><server><id>deployment</id><username>aws</username><password>${codeartifact_token}</password></server></servers><profiles><profile><id>default</id><activation><activeByDefault>true</activeByDefault></activation><properties><deploy_repository_id>deployment</deploy_repository_id><deploy_repository_url>$CODEARTIFACT_ENDPOINT</deploy_repository_url><expectedGroupIds>$MAVEN_EXPECTED_GROUP_IDS</expectedGroupIds><groupidRepositoryMapping>$MAVEN_GROUPID_REPOSITORY_MAPPING</groupidRepositoryMapping></properties><repositories><repository><id>deployment</id><url>${CODEARTIFACT_ENDPOINT}/pipelines</url><releases><enabled>true</enabled></releases><snapshots><enabled>true</enabled><updatePolicy>always</updatePolicy></snapshots></repository></repositories><pluginRepositories><pluginRepository><id>deployment</id><url>${CODEARTIFACT_ENDPOINT}/pipelines</url><releases><enabled>true</enabled></releases><snapshots><enabled>true</enabled><updatePolicy>always</updatePolicy></snapshots></pluginRepository></pluginRepositories></profile></profiles></settings>" > $HOME/.m2/settings.xml
+          - curl -s https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -o commandlinetools-linux.zip && unzip -q commandlinetools-linux.zip -d android-sdk && export ANDROID_HOME=$PWD/android-sdk && $ANDROID_HOME/cmdline-tools/bin/sdkmanager --sdk_root=$ANDROID_HOME --version && yes | $ANDROID_HOME/cmdline-tools/bin/sdkmanager --sdk_root=$ANDROID_HOME --licenses > /dev/null
+          - curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
+          - yum install -y nodejs tar
+          - node -v
+          - npm -v
+          - yum install -y xorg-x11-server-Xvfb gtk3 nss libXScrnSaver alsa-lib mesa-libgbm
+          - bash -lc "command -v Xvfb >/dev/null && echo 'Xvfb available' || echo 'Xvfb NOT found'"
+          - npm install -g @ionic/cli@7.2.0
+          - npx ionic -v
+          - mvn -B clean deploy
+          - mvn -B com.brightsector:brs-parent-maven-plugin:version-branch sonar:sonar
+        artifacts:
+          - target/*.log
+
+  custom:
+    Build (debug mode):
+     - step:
+        name: Build (debug mode)
+        size: 1x
+        max-time: 20
+        oidc: true 
+        caches:
+          - maven
+          - sonar
+        script:
+          - yum -y -q install unzip git
+          - curl -s "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && unzip -q awscliv2.zip && ./aws/install && aws --version
+          - export AWS_WEB_IDENTITY_TOKEN_FILE=$(pwd)/web-identity-token
+          - echo $BITBUCKET_STEP_OIDC_TOKEN > $(pwd)/web-identity-token
+          - aws configure --profile codeartifact set role_arn ${AWS_OIDC_CODEARTIFACT_ROLE_ARN}
+          - aws configure --profile codeartifact set web_identity_token_file ${AWS_WEB_IDENTITY_TOKEN_FILE}
+          - aws configure --profile codeartifact set region "$AWS_REGION"
+          - aws sts get-caller-identity --profile codeartifact
+          - codeartifact_token=$(env AWS_DEFAULT_REGION=$AWS_DEFAULT_REGION aws codeartifact --profile codeartifact get-authorization-token --domain brs --domain-owner 364694767036 --query authorizationToken --output text)
+          - echo "<settings><servers><server><id>deployment</id><username>aws</username><password>${codeartifact_token}</password></server></servers><profiles><profile><id>default</id><activation><activeByDefault>true</activeByDefault></activation><properties><deploy_repository_id>deployment</deploy_repository_id><deploy_repository_url>$CODEARTIFACT_ENDPOINT</deploy_repository_url><expectedGroupIds>$MAVEN_EXPECTED_GROUP_IDS</expectedGroupIds><groupidRepositoryMapping>$MAVEN_GROUPID_REPOSITORY_MAPPING</groupidRepositoryMapping></properties><repositories><repository><id>deployment</id><url>${CODEARTIFACT_ENDPOINT}/pipelines</url><releases><enabled>true</enabled></releases><snapshots><enabled>true</enabled><updatePolicy>always</updatePolicy></snapshots></repository></repositories><pluginRepositories><pluginRepository><id>deployment</id><url>${CODEARTIFACT_ENDPOINT}/pipelines</url><releases><enabled>true</enabled></releases><snapshots><enabled>true</enabled><updatePolicy>always</updatePolicy></snapshots></pluginRepository></pluginRepositories></profile></profiles></settings>" > $HOME/.m2/settings.xml
+          - curl -s https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -o commandlinetools-linux.zip && unzip -q commandlinetools-linux.zip -d android-sdk && export ANDROID_HOME=$PWD/android-sdk && $ANDROID_HOME/cmdline-tools/bin/sdkmanager --sdk_root=$ANDROID_HOME --version && yes | $ANDROID_HOME/cmdline-tools/bin/sdkmanager --sdk_root=$ANDROID_HOME --licenses > /dev/null
+          - curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
+          - yum install -y nodejs tar
+          - node -v
+          - npm -v
+          - yum install -y xorg-x11-server-Xvfb gtk3 nss libXScrnSaver alsa-lib mesa-libgbm
+          - bash -lc "command -v Xvfb >/dev/null && echo 'Xvfb available' || echo 'Xvfb NOT found'"
+          - npm install -g @ionic/cli@7.2.0
+          - npx ionic -v
+          - mvn -B -e -X clean deploy || true
+          - mvn -B -e -X com.brightsector:brs-parent-maven-plugin:version-branch sonar:sonar || true
+          - cat target/test.log || true
+        artifacts:
+          - target/*.log
+    Maven Release:
+     - step:
+        name: Maven Release
+        size: 1x
+        max-time: 20
+        oidc: true 
+        caches:
+          - maven
+          - sonar
+        script:
+          - yum -y -q install unzip git
+          - curl -s "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && unzip -q awscliv2.zip && ./aws/install && aws --version
+          - export AWS_WEB_IDENTITY_TOKEN_FILE=$(pwd)/web-identity-token
+          - echo $BITBUCKET_STEP_OIDC_TOKEN > $(pwd)/web-identity-token
+          - aws configure --profile codeartifact set role_arn ${AWS_OIDC_CODEARTIFACT_ROLE_ARN}
+          - aws configure --profile codeartifact set web_identity_token_file ${AWS_WEB_IDENTITY_TOKEN_FILE}
+          - aws configure --profile codeartifact set region "$AWS_REGION"
+          - aws sts get-caller-identity --profile codeartifact
+          - codeartifact_token=$(env AWS_DEFAULT_REGION=$AWS_DEFAULT_REGION aws codeartifact --profile codeartifact get-authorization-token --domain brs --domain-owner 364694767036 --query authorizationToken --output text)
+          - echo "<settings><servers><server><id>deployment</id><username>aws</username><password>${codeartifact_token}</password></server></servers><profiles><profile><id>default</id><activation><activeByDefault>true</activeByDefault></activation><properties><deploy_repository_id>deployment</deploy_repository_id><deploy_repository_url>$CODEARTIFACT_ENDPOINT</deploy_repository_url><expectedGroupIds>$MAVEN_EXPECTED_GROUP_IDS</expectedGroupIds><groupidRepositoryMapping>$MAVEN_GROUPID_REPOSITORY_MAPPING</groupidRepositoryMapping></properties><repositories><repository><id>deployment</id><url>${CODEARTIFACT_ENDPOINT}/pipelines</url><releases><enabled>true</enabled></releases><snapshots><enabled>true</enabled><updatePolicy>always</updatePolicy></snapshots></repository></repositories><pluginRepositories><pluginRepository><id>deployment</id><url>${CODEARTIFACT_ENDPOINT}/pipelines</url><releases><enabled>true</enabled></releases><snapshots><enabled>true</enabled><updatePolicy>always</updatePolicy></snapshots></pluginRepository></pluginRepositories></profile></profiles></settings>" > $HOME/.m2/settings.xml
+          - curl -s https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -o commandlinetools-linux.zip && unzip -q commandlinetools-linux.zip -d android-sdk && export ANDROID_HOME=$PWD/android-sdk && $ANDROID_HOME/cmdline-tools/bin/sdkmanager --sdk_root=$ANDROID_HOME --version && yes | $ANDROID_HOME/cmdline-tools/bin/sdkmanager --sdk_root=$ANDROID_HOME --licenses > /dev/null
+          - curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
+          - yum install -y nodejs tar
+          - node -v
+          - npm -v
+          - yum install -y xorg-x11-server-Xvfb gtk3 nss libXScrnSaver alsa-lib mesa-libgbm
+          - bash -lc "command -v Xvfb >/dev/null && echo 'Xvfb available' || echo 'Xvfb NOT found'"
+          - npm install -g @ionic/cli@7.2.0
+          - npx ionic -v
+          - mvn -B clean release:prepare release:perform -Dresume=false -DlocalCheckout=true
+        artifacts:
+          - target/*.log

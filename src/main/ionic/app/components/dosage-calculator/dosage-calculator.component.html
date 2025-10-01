@@ -1,0 +1,108 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Dosage Calculator</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <form [formGroup]="dosageForm">
+    <ion-list>
+      <ion-grid>
+        <ion-row>
+          <ion-col>
+            <app-form-field
+              [control]="weightControl"
+              label="Weight"
+              type="number"
+              [errorMessages]="{ required: 'Weight is required.', positive: 'Weight must be greater than 0.' }">
+            </app-form-field>
+          </ion-col>
+          <ion-col>
+            <ion-item fill="outline">
+              <ion-label position="floating">Unit</ion-label>
+              <ion-select formControlName="weightUnit">
+                <ion-select-option *ngFor="let unit of weightUnitKeys" [value]="unit">{{ unit }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="6">
+            <app-form-field
+              [control]="dosageControl"
+              label="Dosage"
+              type="number"
+              [errorMessages]="{ required: 'Dosage is required.', positive: 'Dosage must be greater than 0.' }">
+            </app-form-field>
+          </ion-col>
+          <ion-col size="3">
+            <ion-item fill="outline">
+              <ion-label position="floating">Unit</ion-label>
+              <ion-select formControlName="dosageNumeratorUnit">
+                <ion-select-option *ngFor="let unit of dosageNumeratorUnitKeys" [value]="unit">{{ unit }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+          <ion-col size="3">
+            <ion-item fill="outline">
+              <ion-label position="floating">Per</ion-label>
+              <ion-select formControlName="dosageDenominatorUnit">
+                <ion-select-option *ngFor="let unit of weightUnitKeys" [value]="unit">{{ unit }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">
+            <app-form-field
+              [control]="concentrationControl"
+              label="Concentration"
+              type="number"
+              [errorMessages]="{ required: 'Concentration is required.', positive: 'Concentration must be greater than 0.' }">
+            </app-form-field>
+          </ion-col>
+          <ion-col size="3">
+            <ion-item fill="outline">
+              <ion-label position="floating">Unit</ion-label>
+              <ion-select formControlName="concentrationNumeratorUnit">
+                <ion-select-option *ngFor="let unit of concentrationMassUnitKeys" [value]="unit">{{ unit }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+          <ion-col size="3">
+            <ion-item fill="outline">
+              <ion-label position="floating">Per</ion-label>
+              <ion-select formControlName="concentrationDenominatorUnit">
+                <ion-select-option *ngFor="let unit of concentrationVolumeUnitKeys" [value]="unit">{{ unit }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-list>
+  </form>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Results</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="none">
+        <ng-container *ngIf="calculatedDoses | keyvalue as doses">
+          <ion-item *ngFor="let dose of doses">
+            <ion-label>Calculated Dose ({{ dose.key }})</ion-label>
+            <ion-note slot="end" color="primary">{{ dose.value | number:'1.1-4' }} {{ dose.key }}</ion-note>
+          </ion-item>
+          <ion-item *ngIf="doses.length === 0 && dosageForm.valid">
+            <ion-label>No results to display.</ion-label>
+          </ion-item>
+        </ng-container>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

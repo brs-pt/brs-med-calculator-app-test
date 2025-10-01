@@ -1,0 +1,113 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Pregnancy Due Date Calculator</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <form [formGroup]="pregnancyForm">
+    <ion-list>
+      <ion-item fill="outline">
+        <ion-label position="floating">Calculation Method</ion-label>
+        <ion-select formControlName="method">
+          <ion-select-option [value]="CalculationMethod.LMP">Last Menstrual Period (LMP)</ion-select-option>
+          <ion-select-option [value]="CalculationMethod.Conception">Conception Date</ion-select-option>
+          <ion-select-option [value]="CalculationMethod.Ultrasound">Ultrasound Date</ion-select-option>
+          <ion-select-option [value]="CalculationMethod.IVF">IVF Transfer Date</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ng-container *ngIf="methodControl.value === CalculationMethod.LMP">
+        <app-form-field
+          [control]="lmpDateControl"
+          label="LMP Date"
+          type="date"
+          [errorMessages]="{ required: 'LMP Date is required.' }">
+        </app-form-field>
+      </ng-container>
+
+      <ng-container *ngIf="methodControl.value === CalculationMethod.Conception">
+        <app-form-field
+          [control]="conceptionDateControl"
+          label="Conception Date"
+          type="date"
+          [errorMessages]="{ required: 'Conception Date is required.' }">
+        </app-form-field>
+      </ng-container>
+
+      <ng-container *ngIf="methodControl.value === CalculationMethod.Ultrasound">
+        <app-form-field
+          [control]="ultrasoundDateControl"
+          label="Ultrasound Date"
+          type="date"
+          [errorMessages]="{ required: 'Ultrasound Date is required.' }">
+        </app-form-field>
+        <ion-grid class="ion-no-padding">
+          <ion-row>
+            <ion-col>
+              <app-form-field
+                [control]="gestationalAgeWeeksControl"
+                label="Gestational Age (Weeks)"
+                type="number"
+                [errorMessages]="{ required: 'Weeks are required.', min: 'Weeks must be non-negative.', nonInteger: 'Weeks must be an integer.' }">
+              </app-form-field>
+            </ion-col>
+            <ion-col>
+              <app-form-field
+                [control]="gestationalAgeDaysControl"
+                label="Gestational Age (Days)"
+                type="number"
+                [errorMessages]="{ required: 'Days are required.', min: 'Days must be non-negative.', max: 'Days must be less than 7.', nonInteger: 'Days must be an integer.' }">
+              </app-form-field>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ng-container>
+
+      <ng-container *ngIf="methodControl.value === CalculationMethod.IVF">
+        <app-form-field
+          [control]="ivfTransferDateControl"
+          label="IVF Transfer Date"
+          type="date"
+          [errorMessages]="{ required: 'IVF Transfer Date is required.' }">
+        </app-form-field>
+        <app-form-field
+          [control]="embryoAgeDaysControl"
+          label="Embryo Age (Days)"
+          type="number"
+          [errorMessages]="{ required: 'Embryo Age is required.', min: 'Embryo Age must be non-negative.', nonInteger: 'Embryo Age must be an integer.' }">
+        </app-form-field>
+      </ng-container>
+    </ion-list>
+  </form>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Results</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="none">
+        <ion-item>
+          <ion-label>Estimated Due Date (EDD)</ion-label>
+          <ion-note slot="end" [color]="estimatedDueDate !== null ? 'primary' : 'danger'">
+            {{ estimatedDueDate !== null ? (estimatedDueDate | date:'mediumDate') : 'N/A' }}
+          </ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Gestational Age</ion-label>
+          <ion-note slot="end" [color]="gestationalAgeWeeks !== null ? 'primary' : 'danger'">
+            <ng-container *ngIf="gestationalAgeWeeks !== null">
+              {{ gestationalAgeWeeks }} weeks, {{ gestationalAgeDays }} days
+            </ng-container>
+            <ng-container *ngIf="gestationalAgeWeeks === null">
+              N/A
+            </ng-container>
+          </ion-note>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
