@@ -109,34 +109,39 @@ export class PregnancyCalculatorComponent implements OnInit {
     this.gestationalAgeWeeks = null;
     this.gestationalAgeDays = null;
 
-    const formValue = this.pregnancyForm.getRawValue();
+    const formValues: { [key: string]: any } = {};
+    for (const key of Object.keys(this.pregnancyForm.controls)) {
+      const control = this.pregnancyForm.get(key);
+      formValues[key] = control?.valid ? control.value : null;
+    }
+    const formValue = formValues;
 
-    switch (formValue.method) {
+    switch (formValue['method']) {
       case CalculationMethod.LMP:
-        if (formValue.lmpDate) {
-          const lmp = new Date(formValue.lmpDate);
+        if (formValue['lmpDate']) {
+          const lmp = new Date(formValue['lmpDate']);
           this._calculatePregnancyDates(lmp, 280, lmp, 0);
         }
         break;
       case CalculationMethod.Conception:
-        if (formValue.conceptionDate) {
-          const conception = new Date(formValue.conceptionDate);
+        if (formValue['conceptionDate']) {
+          const conception = new Date(formValue['conceptionDate']);
           this._calculatePregnancyDates(conception, 266, conception, 0);
         }
         break;
       case CalculationMethod.Ultrasound:
-        if (formValue.ultrasoundDate && formValue.gestationalAgeWeeks !== null && formValue.gestationalAgeDays !== null) {
-          const ultrasound = new Date(formValue.ultrasoundDate);
-          const gestationalDaysAtUltrasound = (formValue.gestationalAgeWeeks * 7) + formValue.gestationalAgeDays;
+        if (formValue['ultrasoundDate'] && formValue['gestationalAgeWeeks'] !== null && formValue['gestationalAgeDays'] !== null) {
+          const ultrasound = new Date(formValue['ultrasoundDate']);
+          const gestationalDaysAtUltrasound = (formValue['gestationalAgeWeeks'] * 7) + formValue['gestationalAgeDays'];
           const daysToDueDate = (40 * 7) - gestationalDaysAtUltrasound;
           this._calculatePregnancyDates(ultrasound, daysToDueDate, ultrasound, gestationalDaysAtUltrasound);
         }
         break;
       case CalculationMethod.IVF:
-        if (formValue.ivfTransferDate && formValue.embryoAgeDays !== null) {
-          const ivfTransfer = new Date(formValue.ivfTransferDate);
-          const daysToDueDate = (266 - formValue.embryoAgeDays);
-          this._calculatePregnancyDates(ivfTransfer, daysToDueDate, ivfTransfer, formValue.embryoAgeDays);
+        if (formValue['ivfTransferDate'] && formValue['embryoAgeDays'] !== null) {
+          const ivfTransfer = new Date(formValue['ivfTransferDate']);
+          const daysToDueDate = (266 - formValue['embryoAgeDays']);
+          this._calculatePregnancyDates(ivfTransfer, daysToDueDate, ivfTransfer, formValue['embryoAgeDays']);
         }
         break;
     }

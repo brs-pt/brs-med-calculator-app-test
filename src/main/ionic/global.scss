@@ -35,3 +35,26 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+.card-separator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 30px 0;
+  width: 100%;
+  color: var(--ion-color-medium-shade);
+}
+
+.card-separator ion-icon {
+  font-size: 3rem; /* Adjusted size */
+  min-width: 150px; /* Ensure space for the SVG */
+  line-height: 1;
+}
+
+.card-separator::before, .card-separator::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid var(--ion-color-medium-shade);
+  margin: 0 15px; /* Increased margin */
+}
+

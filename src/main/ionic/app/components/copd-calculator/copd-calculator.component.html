@@ -1,0 +1,74 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>COPD Calculator (BODE Index)</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <form [formGroup]="bodeIndexForm">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>BODE Index Parameters</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col>
+              <app-form-field [control]="weightControl" label="Weight (kg)" type="number" [errorMessages]="{ required: 'Weight is required.', min: 'Weight cannot be negative.' }"></app-form-field>
+            </ion-col>
+            <ion-col>
+              <app-form-field [control]="heightControl" label="Height (cm)" type="number" [errorMessages]="{ required: 'Height is required.', min: 'Height cannot be negative.' }"></app-form-field>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col>
+              <app-form-field [control]="fev1Control" label="FEV1 (% predicted)" type="number" [errorMessages]="{ required: 'FEV1 is required.', min: 'FEV1 cannot be negative.' }"></app-form-field>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col>
+              <app-form-field [control]="walkDistanceControl" label="6-min Walk Distance (m)" type="number" [errorMessages]="{ required: 'Walk distance is required.', min: 'Walk distance cannot be negative.' }"></app-form-field>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col>
+              <ion-item fill="outline">
+                <ion-label position="floating">mMRC Dyspnea Scale</ion-label>
+                <ion-select formControlName="mrcDyspnea">
+                  <ion-select-option [value]="0">0 - Breathless only on strenuous exercise</ion-select-option>
+                  <ion-select-option [value]="1">1 - Short of breath when hurrying on the level or walking up a slight hill</ion-select-option>
+                  <ion-select-option [value]="2">2 - Walks slower than people of the same age on the level or has to stop for breath when walking at own pace on the level</ion-select-option>
+                  <ion-select-option [value]="3">3 - Stops for breath after walking about 100 yards or after a few minutes on the level</ion-select-option>
+                  <ion-select-option [value]="4">4 - Too breathless to leave the house or breathless when dressing or undressing</ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Results</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="none">
+          <ion-label>BMI</ion-label>
+          <ion-note slot="end" [color]="bmi !== null ? 'primary' : 'danger'">{{ bmi !== null ? (bmi | number:'1.1-2') : 'N/A' }} kg/m²</ion-note>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label>BODE Score</ion-label>
+          <ion-note slot="end" [color]="bodeScore !== null ? 'primary' : 'danger'">{{ bodeScore !== null ? bodeScore : 'N/A' }} points</ion-note>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label>Approx. 4-Year Survival</ion-label>
+          <ion-note slot="end" [color]="bodeSurvivalRate !== null ? 'primary' : 'danger'">{{ bodeSurvivalRate !== null ? bodeSurvivalRate : 'N/A' }}%</ion-note>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+  </form>
+</ion-content>
