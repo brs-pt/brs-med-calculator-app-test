@@ -1,0 +1,21 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Main Menu</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="main-menu-content">
+    <ion-list>
+      <ion-item>
+        <ion-button expand="block" (click)="navigateToCalculator('/fitness-calculator')">Fitness Calculator</ion-button>
+      </ion-item>
+      <ion-item>
+        <ion-button expand="block" (click)="navigateToCalculator('/pregnancy-calculator')">Pregnancy Due Date Calculator</ion-button>
+      </ion-item>
+      <ion-item>
+        <ion-button expand="block" (click)="navigateToCalculator('/dosage-calculator')">Dosage Calculator</ion-button>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>

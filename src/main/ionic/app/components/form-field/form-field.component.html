@@ -1,0 +1,11 @@
+<ion-item fill="outline" [class.ion-invalid]="isInvalid()" [class.ion-touched]="control.touched" [class.ion-dirty]="control.dirty">
+  <ion-label position="floating">{{ label }}</ion-label>
+  <ion-input [type]="type" [formControl]="control"></ion-input>
+</ion-item>
+<div *ngIf="isInvalid()" class="validation-errors">
+  <ng-container *ngFor="let errorKey of objectKeys(errorMessages)">
+    <ion-note color="danger" *ngIf="control.hasError(errorKey)">
+      {{ errorMessages[errorKey] }}
+    </ion-note>
+  </ng-container>
+</div>
