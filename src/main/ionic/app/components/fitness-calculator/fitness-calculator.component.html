@@ -20,254 +20,361 @@
       <div *ngIf="checkForm('units')" class="validation-errors">
         <ion-note color="danger">Unit system is required.</ion-note>
       </div>
-    <ion-grid class="ion-no-padding">
-        <ion-row>
-            <ion-col>
-                <ion-item fill="outline" [class.ion-invalid]="fitnessForm.get('sex')!.invalid"
-                [class.ion-touched]="fitnessForm.get('sex')!.touched" [class.ion-dirty]="fitnessForm.get('sex')!.dirty">
-                <ion-label position="floating">Sex</ion-label>
-                <ion-select formControlName="sex">
-                  <ion-select-option [value]="Sex.Male">Male</ion-select-option>
-                  <ion-select-option [value]="Sex.Female">Female</ion-select-option>
-                </ion-select>
-              </ion-item>
-            </ion-col>
-            <ion-col>
-                <app-form-field
-                  [control]="ageControl"
-                  label="Age"
-                  type="number"
-                  [errorMessages]="{ min: 'Age must be non-negative.' }">
-                </app-form-field>
-            </ion-col>
-        </ion-row>
-    </ion-grid>
     </ion-list>
     <ion-grid class="ion-no-padding">
-        <ion-row>
-            <ion-col>
-                <div *ngIf="isMetric; else imperialHeight">
-                    <app-form-field
-                      [control]="heightCmControl"
-                      label="Height (cm)"
-                      type="number"
-                      [errorMessages]="{ required: 'Height is required.', positive: 'Height must be greater than 0 cm.' }">
-                    </app-form-field>
-                  </div>
-                  <ng-template #imperialHeight>
-                    <ion-grid class="ion-no-padding">
-                      <ion-row>
-                        <ion-col>
-                          <app-form-field
-                            [control]="heightFtControl"
-                            label="Height (ft)"
-                            type="number"
-                            [errorMessages]="{ required: 'Height is required.', min: 'Height (ft) must be non-negative.', integer: 'Height (ft) must be an integer.' }">
-                          </app-form-field>
-                        </ion-col>
-                        <ion-col>
-                          <app-form-field
-                            [control]="heightInControl"
-                            label="Height (in)"
-                            type="number"
-                            [errorMessages]="{ required: 'Height is required.', min: 'Height (in) must be non-negative.', sup: 'Height (in) must be less than 12.' }">
-                          </app-form-field>
-                        </ion-col>
-                      </ion-row>
-                    </ion-grid>
-                  </ng-template>
-            </ion-col>
-            <ion-col>
-                <div *ngIf="isMetric; else imperialWeight">
-                    <app-form-field
-                      [control]="weightKgControl"
-                      label="Weight (kg)"
-                      type="number"
-                      [errorMessages]="{ min: 'Weight must be greater than 0 kg.' }">
-                    </app-form-field>
-                  </div>
-                  <ng-template #imperialWeight>
-                    <app-form-field
-                      [control]="weightLbControl"
-                      label="Weight (lbs)"
-                      type="number"
-                      [errorMessages]="{ required: 'Weight is required.', min: 'Weight must be greater than 0 lbs.' }">
-                    </app-form-field>
-                  </ng-template>
-            </ion-col>
-        </ion-row>
+      <ion-row>
+        <ion-col>
+          <ion-item fill="outline" [class.ion-invalid]="fitnessForm.get('sex')!.invalid"
+            [class.ion-touched]="fitnessForm.get('sex')!.touched" [class.ion-dirty]="fitnessForm.get('sex')!.dirty">
+            <ion-label position="floating">Sex</ion-label>
+            <ion-select formControlName="sex">
+              <ion-select-option [value]="Sex.Male">Male</ion-select-option>
+              <ion-select-option [value]="Sex.Female">Female</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+        <ion-col>
+          <app-form-field [control]="ageControl" label="Age" type="number"
+            [errorMessages]="{ min: 'Age must be non-negative.' }">
+          </app-form-field>
+        </ion-col>
+      </ion-row>
     </ion-grid>
     <ion-grid class="ion-no-padding">
-        <ion-row>
-            <ion-col>
-                <ion-item fill="outline" [class.ion-invalid]="fitnessForm.get('activityLevel')!.invalid"
-                [class.ion-touched]="fitnessForm.get('activityLevel')!.touched"
-                [class.ion-dirty]="fitnessForm.get('activityLevel')!.dirty">
-                <ion-label position="floating">Activity Level</ion-label>
-                <ion-select formControlName="activityLevel">
-                  <ion-select-option [value]="ActivityLevel.Sedentary">Sedentary</ion-select-option>
-                  <ion-select-option [value]="ActivityLevel.LightlyActive">Lightly Active</ion-select-option>
-                  <ion-select-option [value]="ActivityLevel.ModeratelyActive">Moderately Active</ion-select-option>
-                  <ion-select-option [value]="ActivityLevel.VeryActive">Very Active</ion-select-option>
-                  <ion-select-option [value]="ActivityLevel.ExtraActive">Extra Active</ion-select-option>
-                </ion-select>
-              </ion-item>
-            </ion-col>
-            <ion-col>
-                <ion-item fill="outline" [class.ion-invalid]="fitnessForm.get('goal')!.invalid"
-                [class.ion-touched]="fitnessForm.get('goal')!.touched" [class.ion-dirty]="fitnessForm.get('goal')!.dirty">
-                <ion-label position="floating">Goal</ion-label>
-                <ion-select formControlName="goal">
-                  <ion-select-option [value]="Goal.LoseWeight">Lose Weight</ion-select-option>
-                  <ion-select-option [value]="Goal.MaintainWeight">Maintain Weight</ion-select-option>
-                  <ion-select-option [value]="Goal.GainWeight">Gain Weight</ion-select-option>
-                </ion-select>
-              </ion-item>
-            </ion-col>
-        </ion-row>
+      <ion-row>
+        <ion-col>
+          <div *ngIf="isMetric; else imperialHeight">
+            <app-form-field [control]="heightCmControl" label="Height (cm)" type="number"
+              [errorMessages]="{ required: 'Height is required.', positive: 'Height must be greater than 0 cm.' }">
+            </app-form-field>
+          </div>
+          <ng-template #imperialHeight>
+            <ion-grid class="ion-no-padding">
+              <ion-row>
+                <ion-col>
+                  <app-form-field [control]="heightFtControl" label="Height (ft)" type="number"
+                    [errorMessages]="{ required: 'Height is required.', min: 'Height (ft) must be non-negative.', integer: 'Height (ft) must be an integer.' }">
+                  </app-form-field>
+                </ion-col>
+                <ion-col>
+                  <app-form-field [control]="heightInControl" label="Height (in)" type="number"
+                    [errorMessages]="{ required: 'Height is required.', min: 'Height (in) must be non-negative.', sup: 'Height (in) must be less than 12.' }">
+                  </app-form-field>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ng-template>
+        </ion-col>
+        <ion-col>
+          <div *ngIf="isMetric; else imperialWeight">
+            <app-form-field [control]="weightKgControl" label="Weight (kg)" type="number"
+              [errorMessages]="{ min: 'Weight must be greater than 0 kg.' }">
+            </app-form-field>
+          </div>
+          <ng-template #imperialWeight>
+            <app-form-field [control]="weightLbControl" label="Weight (lbs)" type="number"
+              [errorMessages]="{ required: 'Weight is required.', min: 'Weight must be greater than 0 lbs.' }">
+            </app-form-field>
+          </ng-template>
+        </ion-col>
+      </ion-row>
     </ion-grid>
     <ion-grid class="ion-no-padding">
-        <ion-row>
-            <ion-col>
-                <div *ngIf="isMetric; else imperialMeasurements">
-                    <app-form-field
-                      [control]="neckCmControl"
-                      label="Neck (cm)"
-                      type="number"
-                      [errorMessages]="{ min: 'Neck must be non-negative.' }">
-                    </app-form-field>
-                  </div>
-                  <ng-template #imperialMeasurements>
-                    <app-form-field
-                      [control]="neckInControl"
-                      label="Neck (in)"
-                      type="number"
-                      [errorMessages]="{ min: 'Neck must be non-negative.' }">
-                    </app-form-field>
-                  </ng-template>
-            </ion-col>
-            <ion-col>
-                <div *ngIf="isMetric; else imperialWaist">
-                    <app-form-field
-                      [control]="waistCmControl"
-                      [label]="(isMale ? 'Abdomen' : 'Waist') + ' (cm)'"
-                      type="number"
-                      [errorMessages]="{ min: (isMale ? 'Abdomen' : 'Waist') + ' must be non-negative.' }">
-                    </app-form-field>
-                  </div>
-                  <ng-template #imperialWaist>
-                    <app-form-field
-                      [control]="waistInControl"
-                      [label]="(isMale ? 'Abdomen' : 'Waist') + ' (in)'"
-                      type="number"
-                      [errorMessages]="{ min: (isMale ? 'Abdomen' : 'Waist') + ' must be non-negative.' }">
-                    </app-form-field>
-                  </ng-template>
-            </ion-col>
-            <ion-col *ngIf="!isMale">
-                <div *ngIf="isMetric; else imperialHip">
-                    <app-form-field
-                        [control]="hipCmControl"
-                        label="Hip (cm)"
-                        type="number"
-                        [errorMessages]="{ min: 'Hip must be non-negative.' }">
-                    </app-form-field>
-                </div>
-                <ng-template #imperialHip>
-                    <app-form-field
-                        [control]="hipInControl"
-                        label="Hip (in)"
-                        type="number"
-                        [errorMessages]="{ min: 'Hip must be non-negative.' }">
-                    </app-form-field>
-                </ng-template>
-            </ion-col>
-        </ion-row>
+      <ion-row>
+        <ion-col>
+          <ion-item fill="outline" [class.ion-invalid]="fitnessForm.get('activityLevel')!.invalid"
+            [class.ion-touched]="fitnessForm.get('activityLevel')!.touched"
+            [class.ion-dirty]="fitnessForm.get('activityLevel')!.dirty">
+            <ion-label position="floating">Activity Level</ion-label>
+            <ion-select formControlName="activityLevel">
+              <ion-select-option [value]="ActivityLevel.Sedentary">Sedentary</ion-select-option>
+              <ion-select-option [value]="ActivityLevel.LightlyActive">Lightly Active</ion-select-option>
+              <ion-select-option [value]="ActivityLevel.ModeratelyActive">Moderately Active</ion-select-option>
+              <ion-select-option [value]="ActivityLevel.VeryActive">Very Active</ion-select-option>
+              <ion-select-option [value]="ActivityLevel.ExtraActive">Extra Active</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+        <ion-col>
+          <ion-item fill="outline" [class.ion-invalid]="fitnessForm.get('goal')!.invalid"
+            [class.ion-touched]="fitnessForm.get('goal')!.touched" [class.ion-dirty]="fitnessForm.get('goal')!.dirty">
+            <ion-label position="floating">Goal</ion-label>
+            <ion-select formControlName="goal">
+              <ion-select-option [value]="Goal.LoseWeight">Lose Weight</ion-select-option>
+              <ion-select-option [value]="Goal.MaintainWeight">Maintain Weight</ion-select-option>
+              <ion-select-option [value]="Goal.GainWeight">Gain Weight</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        <ion-col>
+          <div *ngIf="isMetric; else imperialMeasurements">
+            <app-form-field [control]="neckCmControl" label="Neck (cm)" type="number"
+              [errorMessages]="{ min: 'Neck must be non-negative.' }">
+            </app-form-field>
+          </div>
+          <ng-template #imperialMeasurements>
+            <app-form-field [control]="neckInControl" label="Neck (in)" type="number"
+              [errorMessages]="{ min: 'Neck must be non-negative.' }">
+            </app-form-field>
+          </ng-template>
+        </ion-col>
+        <ion-col>
+          <div *ngIf="isMetric; else imperialWaist">
+            <app-form-field [control]="waistCmControl" [label]="(isMale ? 'Abdomen' : 'Waist') + ' (cm)'" type="number"
+              [errorMessages]="{ min: (isMale ? 'Abdomen' : 'Waist') + ' must be non-negative.' }">
+            </app-form-field>
+          </div>
+          <ng-template #imperialWaist>
+            <app-form-field [control]="waistInControl" [label]="(isMale ? 'Abdomen' : 'Waist') + ' (in)'" type="number"
+              [errorMessages]="{ min: (isMale ? 'Abdomen' : 'Waist') + ' must be non-negative.' }">
+            </app-form-field>
+          </ng-template>
+        </ion-col>
+        <ion-col *ngIf="!isMale">
+          <div *ngIf="isMetric; else imperialHip">
+            <app-form-field [control]="hipCmControl" label="Hip (cm)" type="number"
+              [errorMessages]="{ min: 'Hip must be non-negative.' }">
+            </app-form-field>
+          </div>
+          <ng-template #imperialHip>
+            <app-form-field [control]="hipInControl" label="Hip (in)" type="number"
+              [errorMessages]="{ min: 'Hip must be non-negative.' }">
+            </app-form-field>
+          </ng-template>
+        </ion-col>
+      </ion-row>
     </ion-grid>
   </form>
+
   <div>
     <ion-card>
       <ion-card-header>
-        <ion-card-title>Your Results</ion-card-title>
+        <ion-card-title>Results</ion-card-title>
       </ion-card-header>
       <ion-card-content>
         <ion-list lines="none">
-          <ion-grid class="ion-no-padding">
-            <ion-row class="ion-align-items-center ion-align-items-stretch">
-              <ion-col>
-                <ion-item>
-                  <ion-label>Your BMI</ion-label>
-                  <ion-note slot="end" [color]="bmi !== null ? 'primary' : 'danger'">
-                    {{ bmi !== null ? (bmi | number:'1.1-2') : 'N/A' }} kg/m²
-                  </ion-note>
-                </ion-item>
-              </ion-col>
-              <ion-col class="separator-col">
-                <div class="vertical-separator-top"></div>
-              </ion-col>
-              <ion-col>
-                <ion-item>
-                  <ion-label>Body Fat Percentage</ion-label>
-                  <ion-note slot="end" [color]="bodyFatPercentage !== null ? 'primary' : 'danger'">
-                    {{ bodyFatPercentage !== null ? (bodyFatPercentage | number:'1.1-2') : 'N/A ' }}%
-                  </ion-note>
-                </ion-item>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
-          <ion-grid class="ion-no-padding">
-            <ion-row class="ion-align-items-center ion-align-items-stretch">
-              <ion-col>
-                <ion-item>
-                  <ion-label>Basal Metabolic Rate (BMR)</ion-label>
-                  <ion-note slot="end" [color]="bmr !== null ? 'primary' : 'danger'">
-                    {{ bmr !== null ? (bmr | number:'1.0-0') : 'N/A' }} Calories/day
-                  </ion-note>
-                </ion-item>
-              </ion-col>
-              <ion-col class="separator-col">
-                <div class="vertical-separator-middle"></div>
-              </ion-col>
-              <ion-col>
-                <ion-item>
-                  <ion-label>Calories for your Goal</ion-label>
-                  <ion-note slot="end" [color]="targetCalories !== null ? 'primary' : 'danger'">
-                    {{ targetCalories !== null ? (targetCalories | number:'1.0-0') : 'N/A' }} Calories/day
-                  </ion-note>
-                </ion-item>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
-          <ion-grid class="ion-no-padding">
-            <ion-row class="ion-align-items-center ion-align-items-stretch">
-              <ion-col>
-                <ion-item>
-                  <ion-label>Ideal Weight (Miller Formula)</ion-label>
-                  <ion-note slot="end" [color]="idealWeightKg !== null ? 'primary' : 'danger'">
-                    <span *ngIf="idealWeightKg !== null">
-                      {{ idealWeightKg | number:'1.1-2' }} kg / {{ idealWeightLb | number:'1.1-2' }} lbs
-                    </span>
-                    <span *ngIf="idealWeightKg === null">N/A</span>
-                  </ion-note>
-                </ion-item>
-              </ion-col>
-              <ion-col class="separator-col">
-                <div class="vertical-separator-bottom"></div>
-              </ion-col>
-              <ion-col>
-                <ion-item>
-                  <ion-label>Adjusted Body Weight</ion-label>
-                  <ion-note slot="end" [color]="adjustedBodyWeight !== null ? 'primary' : 'danger'">
-                    <span *ngIf="adjustedBodyWeight !== null">
-                      {{ adjustedBodyWeight | number:'1.1-2' }} kg / {{ adjustedBodyWeightLb | number:'1.1-2' }} lbs
-                    </span>
-                    <span *ngIf="adjustedBodyWeight === null">N/A</span>
-                  </ion-note>
-                </ion-item>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
-        </ion-list>
+          <ion-item>
+            <ion-label>Your BMI</ion-label>
+            <ion-note slot="end" [color]="bmi !== null ? 'primary' : 'danger'">
+              {{ bmi !== null ? ( bmi | number:'1.1-2') : 'N/A' }} kg/m²
+            </ion-note>
+          </ion-item>
+
+          <ion-item lines="none">
+            <ion-label><strong>Body surface area</strong></ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-padding-start">Du Bois</ion-label>
+            <ion-note slot="end" [color]="bsaDuBois !== null ? 'primary' : 'danger'">
+              {{ bsaDuBois !== null ? (bsaDuBois | bsa:!isMetric | number:'1.1-4') : 'N/A' }} {{ isMetric ? 'm²' : 'ft²' }}
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-padding-start">Mosteller</ion-label>
+            <ion-note slot="end" [color]="bsaMosteller !== null ? 'primary' : 'danger'">
+              {{ bsaMosteller !== null ? (bsaMosteller | bsa:!isMetric | number:'1.1-4') : 'N/A' }} {{ isMetric ? 'm²' : 'ft²' }}
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-padding-start">Haycock</ion-label>
+            <ion-note slot="end" [color]="bsaHaycock !== null ? 'primary' : 'danger'">
+              {{ bsaHaycock !== null ? (bsaHaycock | bsa:!isMetric | number:'1.1-4') : 'N/A' }} {{ isMetric ? 'm²' : 'ft²' }}
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-padding-start">Gehan and George</ion-label>
+            <ion-note slot="end" [color]="bsaGehanGeorge !== null ? 'primary' : 'danger'">
+              {{ bsaGehanGeorge !== null ? (bsaGehanGeorge | bsa:!isMetric | number:'1.1-4') : 'N/A' }} {{ isMetric ? 'm²' : 'ft²' }}
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-padding-start">Boyd</ion-label>
+            <ion-note slot="end" [color]="bsaBoyd !== null ? 'primary' : 'danger'">
+              {{ bsaBoyd !== null ? (bsaBoyd | bsa:!isMetric | number:'1.1-4') : 'N/A' }} {{ isMetric ? 'm²' : 'ft²' }}
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-padding-start">Fujimoto</ion-label>
+            <ion-note slot="end" [color]="bsaFujimoto !== null ? 'primary' : 'danger'">
+              {{ bsaFujimoto !== null ? (bsaFujimoto | bsa:!isMetric | number:'1.1-4') : 'N/A' }} {{ isMetric ? 'm²' : 'ft²' }}
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-padding-start">Takahira</ion-label>
+            <ion-note slot="end" [color]="bsaTakahira !== null ? 'primary' : 'danger'">
+              {{ bsaTakahira !== null ? (bsaTakahira | bsa:!isMetric | number:'1.1-4') : 'N/A' }} {{ isMetric ? 'm²' : 'ft²' }}
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-padding-start">Schlich</ion-label>
+            <ion-note slot="end" [color]="bsaSchlich !== null ? 'primary' : 'danger'">
+              {{ bsaSchlich !== null ? (bsaSchlich | bsa:!isMetric | number:'1.1-4') : 'N/A' }} {{ isMetric ? 'm²' : 'ft²' }}
+            </ion-note>
+          </ion-item>
+
+          <ion-item>
+            <ion-label>Body Fat Percentage</ion-label>
+            <ion-note slot="end" [color]="bodyFatPercentage !== null ? 'primary' : 'danger'">
+              {{ bodyFatPercentage !== null ? (bodyFatPercentage | number:'1.1-2') : 'N/A ' }}%
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Ideal Weight (Miller Formula)</ion-label>
+            <ion-note slot="end" [color]="idealWeightKg !== null ? 'primary' : 'danger'">
+              <span *ngIf="idealWeightKg !== null">
+                {{ (idealWeightKg | number:'1.1-2') }} kg / {{ (idealWeightLb | number:'1.1-2') }} lbs
+              </span>
+              <span *ngIf="idealWeightKg === null">N/A</span>
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Adjusted Body Weight</ion-label>
+            <ion-note slot="end" [color]="adjustedBodyWeight !== null ? 'primary' : 'danger'">
+              <span *ngIf="adjustedBodyWeight !== null">
+                {{ (adjustedBodyWeight | number:'1.1-2') }} kg / {{ (adjustedBodyWeightLb | number:'1.1-2') }} lbs
+              </span>
+              <span *ngIf="adjustedBodyWeight === null">N/A</span>
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Basal Metabolic Rate (BMR)</ion-label>
+            <ion-note slot="end" [color]="bmr !== null ? 'primary' : 'danger'">
+              {{ bmr !== null ? (bmr | number:'1.0-0') : 'N/A' }} Calories/day
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Calories for your Goal</ion-label>
+            <ion-note slot="end" [color]="targetCalories !== null ? 'primary' : 'danger'">
+              {{ targetCalories !== null ? (targetCalories | number:'1.0-0') : 'N/A' }} Calories/day
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Protein</ion-label>
+            <ion-note slot="end" [color]="proteinGrams !== null ? 'primary' : 'danger'">
+              {{ proteinGrams !== null ? (proteinGrams | number:'1.0-0') : 'N/A' }} g/day
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Carbs</ion-label>
+            <ion-note slot="end" [color]="carbGrams !== null ? 'primary' : 'danger'">
+              {{ carbGrams !== null ? (carbGrams | number:'1.0-0') : 'N/A' }} g/day
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Total Fat</ion-label>
+            <ion-note slot="end" [color]="fatGrams !== null ? 'primary' : 'danger'">
+              {{ fatGrams !== null ? (fatGrams | number:'1.0-0') : 'N/A' }} g/day
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-padding-start">Saturated Fat (limit)</ion-label>
+            <ion-note slot="end" [color]="saturatedFatGrams !== null ? 'primary' : 'danger'">
+              {{ saturatedFatGrams !== null ? ('< ' + (saturatedFatGrams | number:'1.0-0')) : 'N/A' }} g/day
+            </ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-padding-start">Unsaturated Fat</ion-label>
+            <ion-note slot="end" [color]="unsaturatedFatGrams !== null ? 'primary' : 'danger'">
+              {{ unsaturatedFatGrams !== null ? ('> ' + (unsaturatedFatGrams | number:'1.0-0')) : 'N/A' }} g/day
+            </ion-note>
+          </ion-item>
+        </ion-list>        <ion-note *ngIf="showActivityLevelWarning" color="danger" class="ion-padding-top">
+          <p><b>Warning:</b> The calculated diet may be insufficient for the selected workout. Consider selecting a
+            higher
+            activity level.</p>
+        </ion-note>
+        <ion-note class="ion-padding-top" color="medium">
+          <p><b>Disclaimer:</b> The dietary information provided is an estimate and for informational purposes only. It
+            is not personalized medical advice. Consult with a qualified healthcare professional or registered
+            dietitian before making any significant changes to your diet. Individual needs may vary based on medical
+            conditions, activity level, and other factors.</p>
+        </ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="card-separator">
+      <ion-icon name="barbell-outline"></ion-icon>
+    </div>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Workout Templates</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item fill="outline">
+          <ion-label position="floating">Select a Workout Type</ion-label>
+          <ion-select [formControl]="workoutTypeControl">
+            <ion-select-option *ngFor="let workoutTypeKey of objectKeys(workoutData)" [value]="workoutTypeKey">
+              {{ getWorkoutTypeName(workoutTypeKey) }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item fill="outline" *ngIf="workoutTypeControl.value" class="ion-margin-top">
+          <ion-label position="floating">Select Experience Level</ion-label>
+          <ion-select [formControl]="experienceLevelControl">
+            <ion-select-option *ngFor="let levelKey of getWorkoutLevels(workoutTypeControl.value)" [value]="levelKey">
+              {{ getWorkoutLevelName(workoutTypeControl.value, levelKey) }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <div *ngIf="selectedWorkout" class="ion-padding-top">
+          <h4>{{ selectedWorkout.name }}</h4>
+          <p>{{ selectedWorkout.description }}</p>
+
+          <!-- Runner Schedule -->
+          <ion-list *ngIf="isRunningWorkoutLevel(selectedWorkout)">
+            <ion-item *ngFor="let item of selectedWorkout.schedule">
+              <ion-label>
+                <h5>{{ item.day }}</h5>
+                <p>{{ item.routine }}</p>
+              </ion-label>
+            </ion-item>
+
+          </ion-list>
+
+          <!-- Weightlifting Workouts -->
+          <div *ngIf="isWeightliftingWorkoutLevel(selectedWorkout)">
+            <div *ngFor="let workoutName of objectKeys(selectedWorkout.workouts)">
+              <h5 class="ion-padding-top">{{ workoutName }}</h5>
+              <ng-container *ngIf="selectedWorkout.workouts[workoutName] as exercises; else restDay">
+                <ion-grid>
+                  <ion-row>
+                    <ion-col>Exercise</ion-col>
+                    <ion-col>Sets</ion-col>
+                    <ion-col>Reps</ion-col>
+                  </ion-row>
+                  <ion-row *ngFor="let exerciseItem of exercises">
+                    <ng-container *ngIf="exerciseItem.exercise">
+                      <ion-col>{{ exerciseItem.exercise }}</ion-col>
+                      <ion-col>{{ exerciseItem.sets }}</ion-col>
+                      <ion-col>{{ exerciseItem.reps }}</ion-col>
+                    </ng-container>
+                    <ng-container *ngIf="!exerciseItem.exercise">
+                      <ion-col>{{ exerciseItem }}</ion-col>
+                    </ng-container>
+                  </ion-row>
+                </ion-grid>
+              </ng-container>
+              <ng-template #restDay></ng-template>
+            </div>
+          </div>
+        </div>
+
+        <ion-note class="ion-padding-top" color="medium">
+          <p><b>Disclaimer:</b> The workout templates provided are for informational purposes only and are based on
+            common
+            public fitness plans. They are not personalized advice. Consult with a qualified healthcare professional or
+            certified personal trainer before beginning any new fitness program to ensure it is appropriate for your
+            needs
+            and that you are performing exercises correctly.</p>
+        </ion-note>
+
       </ion-card-content>
     </ion-card>
   </div>

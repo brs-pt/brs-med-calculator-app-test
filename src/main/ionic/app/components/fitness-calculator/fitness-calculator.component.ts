@@ -10,6 +10,8 @@ import {
   Validators
 } from '@angular/forms';
 import {
+  IonBackButton,
+  IonButtons,
   IonCard,
   IonCardContent,
   IonCardHeader,
@@ -18,6 +20,7 @@ import {
   IonContent,
   IonGrid,
   IonHeader,
+  IonIcon,
   IonItem,
   IonLabel,
   IonList,
@@ -26,29 +29,64 @@ import {
   IonSelect,
   IonSelectOption,
   IonTitle,
-  IonToolbar,
-  IonButtons,
-  IonBackButton
+  IonToolbar
 } from '@ionic/angular/standalone';
-import {
-  ActivityLevel,
-  Goal,
-  Sex
-} from './fitness-calculator.enums';
-import { FormFieldComponent } from '../form-field/form-field.component';
 import {
   activityLevelMultipliers,
   bmrOffset,
+  calculateAdjustedBodyWeight,
+  calculateBMI,
+  calculateBodyFatPercentage,
+  calculateIdealWeight,
   goalModifiers,
   inchesSupValidator,
   integerValidator,
   positiveValidator
 } from '../../utils/calculator.utils';
+import { FormFieldComponent } from '../form-field/form-field.component';
+import {
+  ActivityLevel,
+  Goal,
+  Sex
+} from './fitness-calculator.enums';
+
+import { addIcons } from 'ionicons';
+import { barbellOutline } from 'ionicons/icons';
+import { BsaPipe } from '../../utils/bsa.pipe';
+import { WORKOUT_DATA } from './fitness-calculator.data';
+import {
+  RunningWorkoutLevel,
+  WeightliftingWorkoutLevel,
+  WorkoutData,
+  WorkoutLevels
+} from './fitness-calculator.models';
+
+
+const workoutActivityLevelMap: any = {
+  running: {
+    beginner: ActivityLevel.LightlyActive,
+    intermediate: ActivityLevel.ModeratelyActive,
+    advanced: ActivityLevel.VeryActive,
+  },
+  weightlifting: {
+    beginner: ActivityLevel.LightlyActive,
+    intermediate: ActivityLevel.ModeratelyActive,
+    advanced: ActivityLevel.VeryActive,
+  }
+};
+
+const activityLevelValue: any = {
+  [ActivityLevel.Sedentary]: 1,
+  [ActivityLevel.LightlyActive]: 2,
+  [ActivityLevel.ModeratelyActive]: 3,
+  [ActivityLevel.VeryActive]: 4,
+  [ActivityLevel.ExtraActive]: 5,
+};
 
 @Component({
   selector: 'app-fitness-calculator',
-  templateUrl: 'fitness-calculator.component.html',
-  styleUrls: ['fitness-calculator.component.scss'],
+  templateUrl: './fitness-calculator.component.html',
+  styleUrls: ['./fitness-calculator.component.scss'],
   standalone: true,
   imports: [
     CommonModule,
@@ -61,6 +99,7 @@ import {
     IonContent,
     IonGrid,
     IonHeader,
+    IonIcon,
     IonItem,
     IonLabel,
     IonList,
@@ -73,12 +112,16 @@ import {
     IonButtons,
     IonBackButton,
     ReactiveFormsModule,
+    BsaPipe,
   ]
 })
 export class FitnessCalculatorComponent implements OnInit {
   public Sex = Sex;
   public ActivityLevel = ActivityLevel;
   public Goal = Goal;
+  public workoutData = WORKOUT_DATA;
+  public showActivityLevelWarning = false;
+
 
   fitnessForm: FormGroup = new FormGroup({
     units: new FormControl('Metric', [Validators.required]),
@@ -97,6 +140,8 @@ export class FitnessCalculatorComponent implements OnInit {
     neckIn: new FormControl(null, [Validators.min(0)]),
     waistIn: new FormControl(null, [Validators.min(0)]),
     hipIn: new FormControl(null, [Validators.min(0)]),
+    workoutType: new FormControl(null),
+    experienceLevel: new FormControl(null),
   });
 
   get weightKgControl() { return this.fitnessForm.get('weightKg') as FormControl; }
@@ -111,6 +156,8 @@ export class FitnessCalculatorComponent implements OnInit {
   get neckInControl() { return this.fitnessForm.get('neckIn') as FormControl; }
   get waistInControl() { return this.fitnessForm.get('waistIn') as FormControl; }
   get hipInControl() { return this.fitnessForm.get('hipIn') as FormControl; }
+  get workoutTypeControl() { return this.fitnessForm.get('workoutType') as FormControl; }
+  get experienceLevelControl() { return this.fitnessForm.get('experienceLevel') as FormControl; }
 
   public bmi: number | null = null;
   public bmr: number | null = null;
@@ -120,12 +167,37 @@ export class FitnessCalculatorComponent implements OnInit {
   public bodyFatPercentage: number | null = null;
   public adjustedBodyWeight: number | null = null;
   public adjustedBodyWeightLb: number | null = null;
+  public proteinGrams: number | null = null;
+  public carbGrams: number | null = null;
+  public fatGrams: number | null = null;
+  public saturatedFatGrams: number | null = null;
+  public unsaturatedFatGrams: number | null = null;
 
-  constructor() { }
+  public bsaDuBois: number | null = null;
+  public bsaMosteller: number | null = null;
+  public bsaHaycock: number | null = null;
+  public bsaGehanGeorge: number | null = null;
+  public bsaBoyd: number | null = null;
+  public bsaFujimoto: number | null = null;
+  public bsaTakahira: number | null = null;
+  public bsaSchlich: number | null = null;
+
+  public selectedWorkout: RunningWorkoutLevel | WeightliftingWorkoutLevel | null = null;
+
+  constructor() {
+    addIcons({ 'barbell-outline': barbellOutline });
+  }
 
   ngOnInit(): void {
-    this.fitnessForm.valueChanges.subscribe(() => this.calculate());
+    this._updateValidators(this.isMetric);
     this.calculate();
+
+    this.fitnessForm.valueChanges.subscribe(() => { this.calculate() });
+
+    this.fitnessForm.get('units')!.valueChanges.subscribe((value) => {
+      this._updateValidators(value === 'Metric');
+    });
+
     this.weightKgControl.valueChanges.subscribe(() => this.updateWeightInLbs());
     this.weightLbControl.valueChanges.subscribe(() => this.updateWeightInKgs());
     this.heightCmControl.valueChanges.subscribe(() => this.updateImperialHeight());
@@ -137,6 +209,94 @@ export class FitnessCalculatorComponent implements OnInit {
     this.neckInControl.valueChanges.subscribe(() => this.updateCmFromInches('neckIn', 'neckCm'));
     this.waistInControl.valueChanges.subscribe(() => this.updateCmFromInches('waistIn', 'waistCm'));
     this.hipInControl.valueChanges.subscribe(() => this.updateCmFromInches('hipIn', 'hipCm'));
+
+    this.fitnessForm.get('activityLevel')!.valueChanges.subscribe(() => this.checkActivityLevelWarning());
+    this.workoutTypeControl.valueChanges.subscribe(() => {
+      this.experienceLevelControl.reset();
+      this.updateSelectedWorkout();
+      this.checkActivityLevelWarning();
+    });
+    this.experienceLevelControl.valueChanges.subscribe(() => {
+      this.updateSelectedWorkout();
+      this.checkActivityLevelWarning();
+    });
+  }
+
+  private _updateValidators(isMetric: boolean): void {
+    if (isMetric) {
+      this.heightCmControl.setValidators([Validators.required, positiveValidator()]);
+      this.weightKgControl.setValidators([Validators.min(0)]);
+
+      this.heightFtControl.clearValidators();
+      this.heightInControl.clearValidators();
+      this.weightLbControl.clearValidators();
+    } else {
+      this.heightFtControl.setValidators([Validators.required, Validators.min(0), integerValidator()]);
+      this.heightInControl.setValidators([Validators.required, Validators.min(0), inchesSupValidator(12)]);
+      this.weightLbControl.setValidators([Validators.required, Validators.min(0)]);
+
+      this.heightCmControl.clearValidators();
+      this.weightKgControl.clearValidators();
+    }
+    this.heightCmControl.updateValueAndValidity();
+    this.weightKgControl.updateValueAndValidity();
+    this.heightFtControl.updateValueAndValidity();
+    this.heightInControl.updateValueAndValidity();
+    this.weightLbControl.updateValueAndValidity();
+  }
+
+  checkActivityLevelWarning() {
+    const workoutType = this.workoutTypeControl.value;
+    const experienceLevel = this.experienceLevelControl.value;
+    const activityLevel = this.fitnessForm.get('activityLevel')!.value;
+
+    if (workoutType && experienceLevel && activityLevel) {
+      const minActivityLevel = workoutActivityLevelMap[workoutType]?.[experienceLevel];
+      if (minActivityLevel) {
+        this.showActivityLevelWarning = activityLevelValue[activityLevel] < activityLevelValue[minActivityLevel];
+      } else {
+        this.showActivityLevelWarning = false;
+      }
+    } else {
+      this.showActivityLevelWarning = false;
+    }
+  }
+
+  updateSelectedWorkout() {
+    const type = this.workoutTypeControl.value as keyof WorkoutData;
+    const level = this.experienceLevelControl.value as keyof WorkoutLevels;
+
+    if (type && level && WORKOUT_DATA[type] && WORKOUT_DATA[type].levels[level]) {
+      this.selectedWorkout = WORKOUT_DATA[type].levels[level];
+    } else {
+      this.selectedWorkout = null;
+    }
+  }
+
+  objectKeys<T extends object>(obj: T): Array<keyof T> {
+    return Object.keys(obj) as Array<keyof T>;
+  }
+
+  getWorkoutTypeName(workoutTypeKey: keyof WorkoutData): string {
+    return WORKOUT_DATA[workoutTypeKey].name;
+  }
+
+  getWorkoutLevels(workoutTypeKey: keyof WorkoutData): Array<keyof WorkoutLevels> {
+    return this.objectKeys(WORKOUT_DATA[workoutTypeKey].levels);
+  }
+
+  getWorkoutLevelName(workoutTypeKey: keyof WorkoutData, levelKey: keyof WorkoutLevels): string {
+    return WORKOUT_DATA[workoutTypeKey].levels[levelKey].name;
+  }
+
+  // Type guard for RunningWorkoutLevel
+  isRunningWorkoutLevel(workout: RunningWorkoutLevel | WeightliftingWorkoutLevel): workout is RunningWorkoutLevel {
+    return (workout as RunningWorkoutLevel).schedule !== undefined;
+  }
+
+  // Type guard for WeightliftingWorkoutLevel
+  isWeightliftingWorkoutLevel(workout: RunningWorkoutLevel | WeightliftingWorkoutLevel): workout is WeightliftingWorkoutLevel {
+    return (workout as WeightliftingWorkoutLevel).workouts !== undefined;
   }
 
   get isMetric(): boolean {
@@ -172,29 +332,84 @@ export class FitnessCalculatorComponent implements OnInit {
     this.bodyFatPercentage = null;
     this.adjustedBodyWeight = null;
     this.adjustedBodyWeightLb = null;
+    this.proteinGrams = null;
+    this.carbGrams = null;
+    this.fatGrams = null;
+    this.saturatedFatGrams = null;
+    this.unsaturatedFatGrams = null;
+    this.bsaDuBois = null;
+    this.bsaMosteller = null;
+    this.bsaHaycock = null;
+    this.bsaGehanGeorge = null;
+    this.bsaBoyd = null;
+    this.bsaFujimoto = null;
+    this.bsaTakahira = null;
+    this.bsaSchlich = null;
 
-    const formValue = this.fitnessForm.getRawValue();
+    const formValues: { [key: string]: any } = {};
+    for (const key of Object.keys(this.fitnessForm.controls)) {
+      const control = this.fitnessForm.get(key);
+      formValues[key] = control?.valid ? control.value : null;
+    }
+
+    const formValue = formValues;
 
     this._calculateBMI(formValue);
     this._calculateIdealAndAdjustedWeight(formValue);
     this._calculateBMRAndCalories(formValue);
     this._calculateBodyFat(formValue);
+    this._calculateBSA(formValue);
+
+    if (this.targetCalories && formValue['goal']) {
+      this._calculateMacros(this.targetCalories, formValue['goal']);
+    }
+  }
+
+  private _calculateMacros(calories: number, goal: Goal) {
+    let proteinRatio, carbRatio, fatRatio;
+
+    switch (goal) {
+      case Goal.LoseWeight:
+        proteinRatio = 0.4;
+        carbRatio = 0.4;
+        fatRatio = 0.2;
+        break;
+      case Goal.GainWeight:
+        proteinRatio = 0.35;
+        carbRatio = 0.45;
+        fatRatio = 0.2;
+        break;
+      case Goal.MaintainWeight:
+      default:
+        proteinRatio = 0.3;
+        carbRatio = 0.4;
+        fatRatio = 0.3;
+        break;
+    }
+
+    this.proteinGrams = (calories * proteinRatio) / 4;
+    this.carbGrams = (calories * carbRatio) / 4;
+    this.fatGrams = (calories * fatRatio) / 9;
+
+    // Saturated fat should be less than 10% of total calories
+    this.saturatedFatGrams = (calories * 0.1) / 9;
+    this.unsaturatedFatGrams = Math.max(0, this.fatGrams - this.saturatedFatGrams);
   }
 
   private _calculateBMI({ weightKg, heightCm }: any) {
     if (weightKg && heightCm) {
-      this.bmi = this.calculateBMI(weightKg, heightCm);
+      this.bmi = calculateBMI(weightKg, heightCm);
     }
   }
 
   private _calculateIdealAndAdjustedWeight({ sex, heightCm, weightKg }: any) {
     if (sex && heightCm) {
-      this.idealWeightKg = this.calculateIdealWeight(sex as Sex, heightCm);
+      this.idealWeightKg = calculateIdealWeight(sex as Sex, heightCm);
       if (this.idealWeightKg) {
         this.idealWeightLb = this.idealWeightKg * 2.20462;
 
         if (weightKg) {
-          this.adjustedBodyWeight = this.calculateAdjustedBodyWeight(weightKg, this.idealWeightKg);
+          this.adjustedBodyWeight = calculateAdjustedBodyWeight(weightKg, this.idealWeightKg);
           if (this.adjustedBodyWeight) {
             this.adjustedBodyWeightLb = this.adjustedBodyWeight * 2.20462;
           }
@@ -217,50 +432,28 @@ export class FitnessCalculatorComponent implements OnInit {
 
   private _calculateBodyFat({ sex, heightCm, neckCm, waistCm, hipCm }: any) {
     if (sex && heightCm && neckCm && waistCm) {
-      this.bodyFatPercentage = this.calculateBodyFatPercentage(sex as Sex, heightCm, neckCm, waistCm, hipCm);
+      this.bodyFatPercentage = calculateBodyFatPercentage(sex as Sex, heightCm, neckCm, waistCm, hipCm);
     }
   }
 
-  calculateBMI(weightKg: number, heightCm: number): number {
-    const heightInMeters = heightCm / 100;
-    const bmi = weightKg / (heightInMeters * heightInMeters);
-    return bmi;
-  }
+  private _calculateBSA({ weightKg, heightCm, sex }: any) {
+    if (weightKg && heightCm) {
+      this.bsaDuBois = 0.007184 * Math.pow(weightKg, 0.425) * Math.pow(heightCm, 0.725);
+      this.bsaMosteller = 0.016667 * Math.pow(weightKg, 0.5) * Math.pow(heightCm, 0.5);
+      this.bsaHaycock = 0.024265 * Math.pow(weightKg, 0.5378) * Math.pow(heightCm, 0.3964);
+      this.bsaGehanGeorge = 0.0235 * Math.pow(weightKg, 0.51456) * Math.pow(heightCm, 0.42246);
+      this.bsaBoyd = 0.03330 * Math.pow(weightKg, (0.6157 - 0.0188 * Math.log10(weightKg))) * Math.pow(heightCm, 0.3);
+      this.bsaFujimoto = 0.008883 * Math.pow(weightKg, 0.444) * Math.pow(heightCm, 0.663);
+      this.bsaTakahira = 0.007241 * Math.pow(weightKg, 0.425) * Math.pow(heightCm, 0.725);
 
-  calculateIdealWeight(sex: Sex, heightCm: number): number {
-    const inchesOver5Feet = heightCm / 2.54 - 60;
-    let idealWeight = 0;
-    if (sex === Sex.Male) {
-      idealWeight = 56.2 + 1.41 * inchesOver5Feet;
-    } else {
-      idealWeight = 53.1 + 1.36 * inchesOver5Feet;
+      if (sex) {
+        if (sex === 'Male') {
+          this.bsaSchlich = 0.000579479 * Math.pow(weightKg, 0.38) * Math.pow(heightCm, 1.24);
+        } else { // Female
+          this.bsaSchlich = 0.000975482 * Math.pow(weightKg, 0.46) * Math.pow(heightCm, 1.08);
+        }
+      }
     }
-    return idealWeight;
-  }
-
-  calculateMaleBodyFatPercentage(heightCm: number, neckCm: number, waistCm: number) {
-      const logArgument = waistCm - neckCm;
-      return logArgument > 0 ? 495 / (1.0324 - 0.19077 * Math.log10(logArgument) + 0.15456 * Math.log10(heightCm)) - 450 : null;
-  }
-
-  calculateFemaleBodyFatPercentage(heightCm: number, neckCm: number, waistCm: number, hipCm: number) {
-    const logArgument = waistCm + hipCm - neckCm;
-    return logArgument > 0 ? 495 / (1.29579 - 0.35004 * Math.log10(logArgument) + 0.22100 * Math.log10(heightCm)) - 450 : null;
-  }
-
-  calculateBodyFatPercentage(sex: Sex, heightCm: number, neckCm: number, waistCm: number, hipCm: number | null): number | null {
-    if (heightCm <= 0) return null;
-    let bodyFatPercentage: number | null = null;
-    if (sex === Sex.Male) {
-      bodyFatPercentage = this.calculateMaleBodyFatPercentage(heightCm, neckCm, waistCm);
-    } else {
-      if (!hipCm) return null;
-      bodyFatPercentage = this.calculateFemaleBodyFatPercentage(heightCm, neckCm, waistCm, hipCm)
-    }
-    if (bodyFatPercentage !== null && (bodyFatPercentage < 0 || bodyFatPercentage > 100)) {
-      return null;
-    }
-    return bodyFatPercentage;
   }
 
   checkForm(formName: any) {
@@ -295,9 +488,5 @@ export class FitnessCalculatorComponent implements OnInit {
   updateCmFromInches(inControlName: string, cmControlName: string) {
     const inValue = this.fitnessForm.get(inControlName)!.value;
     this.fitnessForm.get(cmControlName)!.setValue(inValue * 2.54, { emitEvent: false });
-  }
-
-  calculateAdjustedBodyWeight(actualWeight: number, idealWeight: number): number {
-    return idealWeight + 0.4 * (actualWeight - idealWeight);
   }
 }

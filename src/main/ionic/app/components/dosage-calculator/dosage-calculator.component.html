@@ -63,7 +63,7 @@
               [control]="concentrationControl"
               label="Concentration"
               type="number"
-              [errorMessages]="{ required: 'Concentration is required.', positive: 'Concentration must be greater than 0.' }">
+              [errorMessages]="{ min: 'Concentration cannot be negative.' }">
             </app-form-field>
           </ion-col>
           <ion-col size="3">

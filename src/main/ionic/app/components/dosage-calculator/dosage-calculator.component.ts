@@ -130,22 +130,30 @@ export class DosageCalculatorComponent implements OnInit {
   get concentrationControl() { return this.dosageForm.get('concentration') as FormControl; }
 
   private getConcentrationInMgPerMl(formValue: any): number | null {
-    const concentrationNumeratorInfo = CONCENTRATION_MASS_UNITS[formValue.concentrationNumeratorUnit as keyof typeof CONCENTRATION_MASS_UNITS];
-    const concentrationDenominatorInfo = CONCENTRATION_VOLUME_UNITS[formValue.concentrationDenominatorUnit as keyof typeof CONCENTRATION_VOLUME_UNITS];
-    const concentrationInMgPerMl = (formValue.concentration * concentrationNumeratorInfo.factor) / concentrationDenominatorInfo.factor;
+    const concentrationNumeratorInfo = CONCENTRATION_MASS_UNITS[formValue['concentrationNumeratorUnit'] as keyof typeof CONCENTRATION_MASS_UNITS];
+    const concentrationDenominatorInfo = CONCENTRATION_VOLUME_UNITS[formValue['concentrationDenominatorUnit'] as keyof typeof CONCENTRATION_VOLUME_UNITS];
+    const concentrationInMgPerMl = (formValue['concentration'] * concentrationNumeratorInfo.factor) / concentrationDenominatorInfo.factor;
     return concentrationInMgPerMl;
   }
 
   calculate() {
     this.calculatedDoses = {};
-    if (this.dosageForm.get('weight')!.invalid || this.dosageForm.get('dosage')!.invalid) {
+
+    const formValues: { [key: string]: any } = {};
+    for (const key of Object.keys(this.dosageForm.controls)) {
+      const control = this.dosageForm.get(key);
+      formValues[key] = control?.valid ? control.value : null;
+    }
+
+    if (formValues['weight'] === null || formValues['dosage'] === null) {
       return;
     }
-    const formValue = this.dosageForm.getRawValue();
-    const weightInKg = formValue.weight * WEIGHT_UNITS[formValue.weightUnit as keyof typeof WEIGHT_UNITS].factor;
-    const numeratorUnitInfo = DOSAGE_NUMERATOR_UNITS[formValue.dosageNumeratorUnit as keyof typeof DOSAGE_NUMERATOR_UNITS];
-    const dosageDenominatorInKg = WEIGHT_UNITS[formValue.dosageDenominatorUnit as keyof typeof WEIGHT_UNITS].factor;
-    const dosageInBaseUnitPerKg = (formValue.dosage * numeratorUnitInfo.factor) / dosageDenominatorInKg;
+
+    const formValue = formValues;
+    const weightInKg = formValue['weight'] * WEIGHT_UNITS[formValue['weightUnit'] as keyof typeof WEIGHT_UNITS].factor;
+    const numeratorUnitInfo = DOSAGE_NUMERATOR_UNITS[formValue['dosageNumeratorUnit'] as keyof typeof DOSAGE_NUMERATOR_UNITS];
+    const dosageDenominatorInKg = WEIGHT_UNITS[formValue['dosageDenominatorUnit'] as keyof typeof WEIGHT_UNITS].factor;
+    const dosageInBaseUnitPerKg = (formValue['dosage'] * numeratorUnitInfo.factor) / dosageDenominatorInKg;
     const totalDoseInBaseUnit = weightInKg * dosageInBaseUnitPerKg;
     const concentrationInMgPerMl = this.getConcentrationInMgPerMl(formValue);
 
