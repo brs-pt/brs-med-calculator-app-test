@@ -191,12 +191,11 @@ export class CardiacCalculatorComponent implements OnInit {
   }
 
   private calculateFraminghamRisk({ age, sex, totalCholesterol, hdlCholesterol, framinghamSystolicBP, isSmoker, hasDiabetes, onHypertensionTreatment }: any) {
-    if (age === null || sex === null || totalCholesterol === null || framinghamSystolicBP === null) {
+    if (age === null || sex === null || totalCholesterol === null || hdlCholesterol === null || framinghamSystolicBP === null) {
       this.showFraminghamAgeWarning = false;
       this.framinghamResult = null;
       this.framinghamHeartAge = null;
     } else {
-      console.log(age)
       this.showFraminghamAgeWarning = (age < 30 || age > 74);
       const points = calculateFraminghamPoints(age, sex, hdlCholesterol, totalCholesterol, framinghamSystolicBP, onHypertensionTreatment, isSmoker, hasDiabetes);
       this.framinghamResult = calculateFraminghamRiskFromPoints(points, sex)
