@@ -1,8 +1,8 @@
+import { CommonModule } from '@angular/common';
 import {
   Component,
   OnInit
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import {
   FormControl,
   FormGroup,
@@ -10,35 +10,37 @@ import {
   Validators
 } from '@angular/forms';
 import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonContent,
-  IonButtons,
   IonBackButton,
-  IonList,
-  IonItem,
-  IonLabel,
-  IonSelect,
-  IonSelectOption,
-  IonNote,
+  IonButtons,
   IonCard,
+  IonCardContent,
   IonCardHeader,
   IonCardTitle,
-  IonCardContent,
+  IonCol,
+  IonContent,
+  IonDatetime,
   IonGrid,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonNote,
   IonRow,
-  IonCol
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar
 } from '@ionic/angular/standalone';
+import { getFormValues, hasNullValues } from '../../utils/common/form-values.utils';
+import { integerValidator } from '../../utils/common/validators.utils';
+import { CalculationMethod } from '../../utils/pregnancy-calculator/pregnancy-calculator.enums';
+import {
+  calculatePregnancyDatesConception,
+  calculatePregnancyDatesIVF,
+  calculatePregnancyDatesLMP,
+  calculatePregnancyDatesUltrasound,
+} from '../../utils/pregnancy-calculator/pregnancy-calculator.utils';
 import { FormFieldComponent } from '../form-field/form-field.component';
-import { integerValidator } from '../../utils/calculator.utils';
-
-enum CalculationMethod {
-  LMP = 'LMP',
-  Conception = 'Conception',
-  Ultrasound = 'Ultrasound',
-  IVF = 'IVF'
-}
 
 @Component({
   selector: 'app-pregnancy-calculator',
@@ -67,6 +69,7 @@ enum CalculationMethod {
     IonGrid,
     IonRow,
     IonCol,
+    IonDatetime,
     ReactiveFormsModule,
   ]
 })
@@ -91,8 +94,9 @@ export class PregnancyCalculatorComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    this.pregnancyForm.valueChanges.subscribe(() => this.calculate());
-    this.calculate();
+    this.pregnancyForm.valueChanges.subscribe(() => this.calculatePregnancyDates());
+    this.methodControl.valueChanges.subscribe(() => this._clearFormValues());
+    this.calculatePregnancyDates();
   }
 
   get methodControl() { return this.pregnancyForm.get('method') as FormControl; }
@@ -104,62 +108,72 @@ export class PregnancyCalculatorComponent implements OnInit {
   get ivfTransferDateControl() { return this.pregnancyForm.get('ivfTransferDate') as FormControl; }
   get embryoAgeDaysControl() { return this.pregnancyForm.get('embryoAgeDays') as FormControl; }
 
-  calculate() {
-    this.estimatedDueDate = null;
-    this.gestationalAgeWeeks = null;
-    this.gestationalAgeDays = null;
+  calculatePregnancyDates() {
+    this._clearPregnancyDates()
+    const formValues = getFormValues(this.pregnancyForm);
 
-    const formValues: { [key: string]: any } = {};
-    for (const key of Object.keys(this.pregnancyForm.controls)) {
-      const control = this.pregnancyForm.get(key);
-      formValues[key] = control?.valid ? control.value : null;
-    }
-    const formValue = formValues;
-
-    switch (formValue['method']) {
-      case CalculationMethod.LMP:
-        if (formValue['lmpDate']) {
-          const lmp = new Date(formValue['lmpDate']);
-          this._calculatePregnancyDates(lmp, 280, lmp, 0);
-        }
-        break;
+    switch (formValues['method'] as CalculationMethod) {
       case CalculationMethod.Conception:
-        if (formValue['conceptionDate']) {
-          const conception = new Date(formValue['conceptionDate']);
-          this._calculatePregnancyDates(conception, 266, conception, 0);
-        }
-        break;
-      case CalculationMethod.Ultrasound:
-        if (formValue['ultrasoundDate'] && formValue['gestationalAgeWeeks'] !== null && formValue['gestationalAgeDays'] !== null) {
-          const ultrasound = new Date(formValue['ultrasoundDate']);
-          const gestationalDaysAtUltrasound = (formValue['gestationalAgeWeeks'] * 7) + formValue['gestationalAgeDays'];
-          const daysToDueDate = (40 * 7) - gestationalDaysAtUltrasound;
-          this._calculatePregnancyDates(ultrasound, daysToDueDate, ultrasound, gestationalDaysAtUltrasound);
-        }
+        this._calculatePregnancyDatesConception(formValues);
         break;
       case CalculationMethod.IVF:
-        if (formValue['ivfTransferDate'] && formValue['embryoAgeDays'] !== null) {
-          const ivfTransfer = new Date(formValue['ivfTransferDate']);
-          const daysToDueDate = (266 - formValue['embryoAgeDays']);
-          this._calculatePregnancyDates(ivfTransfer, daysToDueDate, ivfTransfer, formValue['embryoAgeDays']);
-        }
+        this._calculatePregnancyDatesIVF(formValues);
+        break;
+      case CalculationMethod.LMP:
+        this._calculatePregnancyDatesLMP(formValues);
+        break;
+      case CalculationMethod.Ultrasound:
+        this._calculatePregnancyDatesUltrasound(formValues);
         break;
     }
   }
 
-  private _getDayDifference(date1: Date, date2: Date): number {
-    const diffTime = Math.abs(date1.getTime() - date2.getTime());
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  private _clearFormValues(): void {
+    this.pregnancyForm.reset({
+      method: this.methodControl.value
+    });
   }
 
-  private _calculatePregnancyDates(baseDate: Date, daysToDueDate: number, gestationalAgeRefDate: Date, initialGestationalDays: number) {
-    const dueDate = new Date(baseDate);
-    dueDate.setDate(dueDate.getDate() + daysToDueDate);
-    this.estimatedDueDate = dueDate;
+  private _setPregnancyDates({ estimatedDueDate, gestationalAgeWeeks, gestationalAgeDays }: any) {
+    this.estimatedDueDate = estimatedDueDate;
+    this.gestationalAgeWeeks = gestationalAgeWeeks;
+    this.gestationalAgeDays = gestationalAgeDays;
+  }
 
-    const daysSinceRefDate = this._getDayDifference(new Date(), gestationalAgeRefDate);
-    const currentGestationalDays = initialGestationalDays + daysSinceRefDate;
-    this.gestationalAgeWeeks = Math.floor(currentGestationalDays / 7);
-    this.gestationalAgeDays = currentGestationalDays % 7;
+  private _clearPregnancyDates() {
+    this._setPregnancyDates({ estimatedDueDate: null, gestationalAgeWeeks: null, gestationalAgeDays: null });
+  }
+
+  private _calculatePregnancyDatesConception({ conceptionDate }: any) {
+    if (conceptionDate === null) {
+      this._clearPregnancyDates()
+    } else {
+      this._setPregnancyDates(calculatePregnancyDatesConception(conceptionDate));
+    }
+  }
+
+  private _calculatePregnancyDatesIVF({ ivfTransferDate, embryoAgeDays }: any) {
+    if (hasNullValues(ivfTransferDate, embryoAgeDays)) {
+      this._clearPregnancyDates()
+    } else {
+      this._setPregnancyDates(calculatePregnancyDatesIVF(ivfTransferDate, embryoAgeDays));
+    }
+  }
+
+  private _calculatePregnancyDatesLMP({ lmpDate }: any) {
+    if (lmpDate === null) {
+      this._clearPregnancyDates()
+    } else {
+      this._setPregnancyDates(calculatePregnancyDatesLMP(lmpDate));
+    }
+  }
+
+  private _calculatePregnancyDatesUltrasound({ ultrasoundDate, gestationalAgeWeeks, gestationalAgeDays }: any) {
+    if (hasNullValues(ultrasoundDate, gestationalAgeWeeks, gestationalAgeDays)) {
+      this._clearPregnancyDates()
+    } else {
+      this._setPregnancyDates(calculatePregnancyDatesUltrasound(ultrasoundDate, gestationalAgeWeeks, gestationalAgeDays));
+    }
   }
 }
+

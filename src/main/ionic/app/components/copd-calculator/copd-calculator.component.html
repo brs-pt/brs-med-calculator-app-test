@@ -17,7 +17,7 @@
         <ion-grid>
           <ion-row>
             <ion-col>
-              <app-form-field [control]="weightControl" label="Weight (kg)" type="number" [errorMessages]="{ required: 'Weight is required.', min: 'Weight cannot be negative.' }"></app-form-field>
+              <app-form-field [control]="weightControl" label="Weight (kg)" type="number" [errorMessages]="{ required: 'Weight is required.', positive: 'Weight must be positive.' }"></app-form-field>
             </ion-col>
             <ion-col>
               <app-form-field [control]="heightControl" label="Height (cm)" type="number" [errorMessages]="{ required: 'Height is required.', min: 'Height cannot be negative.' }"></app-form-field>

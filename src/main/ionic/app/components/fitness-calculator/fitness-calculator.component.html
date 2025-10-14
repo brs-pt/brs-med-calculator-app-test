@@ -17,9 +17,6 @@
           <ion-select-option value="Imperial">Imperial</ion-select-option>
         </ion-select>
       </ion-item>
-      <div *ngIf="checkForm('units')" class="validation-errors">
-        <ion-note color="danger">Unit system is required.</ion-note>
-      </div>
     </ion-list>
     <ion-grid class="ion-no-padding">
       <ion-row>
@@ -233,11 +230,11 @@
           </ion-item>
           <ion-item>
             <ion-label>Adjusted Body Weight</ion-label>
-            <ion-note slot="end" [color]="adjustedBodyWeight !== null ? 'primary' : 'danger'">
-              <span *ngIf="adjustedBodyWeight !== null">
-                {{ (adjustedBodyWeight | number:'1.1-2') }} kg / {{ (adjustedBodyWeightLb | number:'1.1-2') }} lbs
+            <ion-note slot="end" [color]="adjustedBodyWeightKg !== null ? 'primary' : 'danger'">
+              <span *ngIf="adjustedBodyWeightKg !== null">
+                {{ (adjustedBodyWeightKg | number:'1.1-2') }} kg / {{ (adjustedBodyWeightLb | number:'1.1-2') }} lbs
               </span>
-              <span *ngIf="adjustedBodyWeight === null">N/A</span>
+              <span *ngIf="adjustedBodyWeightKg === null">N/A</span>
             </ion-note>
           </ion-item>
           <ion-item>

@@ -8,9 +8,7 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <form [formGroup]="cardiacForm">
-
-    <!-- Corrected QT Interval Card -->
+  <form [formGroup]="qtcForm">
     <ion-card>
       <ion-card-header>
         <ion-card-title>Corrected QT Interval (QTc)</ion-card-title>
@@ -19,45 +17,51 @@
         <ion-grid>
           <ion-row>
             <ion-col>
-              <app-form-field [control]="qtIntervalControl" label="QT Interval (ms)" type="number" [errorMessages]="{ min: 'QT interval must be a non-negative number.' }"></app-form-field>
+              <app-form-field [control]="qtIntervalControl" label="QT Interval (ms)" type="number"
+                [errorMessages]="{ min: 'QT interval must be a non-negative number.', required: 'QT interval is required' }"></app-form-field>
             </ion-col>
             <ion-col>
-              <app-form-field [control]="heartRateControl" label="Heart Rate (bpm)" type="number" [errorMessages]="{ min: 'Heart rate must be a non-negative number.' }"></app-form-field>
+              <app-form-field [control]="heartRateControl" label="Heart Rate (bpm)" type="number"
+                [errorMessages]="{ min: 'Heart rate must be a non-negative number.', required: 'Heart rate is required' }"></app-form-field>
             </ion-col>
           </ion-row>
         </ion-grid>
       </ion-card-content>
     </ion-card>
+  </form>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Results</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label>Bazett</ion-label>
+        <ion-note slot="end" [color]="qtcBazettResult !== null ? 'primary' : 'danger'">{{ qtcBazettResult !== null ?
+          (qtcBazettResult | number:'1.0-0') : 'N/A' }} ms</ion-note>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-label>Fridericia</ion-label>
+        <ion-note slot="end" [color]="qtcFridericiaResult !== null ? 'primary' : 'danger'">{{ qtcFridericiaResult !==
+          null ? (qtcFridericiaResult | number:'1.0-0') : 'N/A' }} ms</ion-note>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-label>Hodges</ion-label>
+        <ion-note slot="end" [color]="qtcHodgesResult !== null ? 'primary' : 'danger'">{{ qtcHodgesResult !== null ?
+          (qtcHodgesResult | number:'1.0-0') : 'N/A' }} ms</ion-note>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-label>Framingham</ion-label>
+        <ion-note slot="end" [color]="qtcFraminghamResult !== null ? 'primary' : 'danger'">{{ qtcFraminghamResult !==
+          null ? (qtcFraminghamResult | number:'1.0-0') : 'N/A' }} ms</ion-note>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
 
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Results</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-item lines="none">
-          <ion-label>Bazett</ion-label>
-          <ion-note slot="end" [color]="qtcBazettResult !== null ? 'primary' : 'danger'">{{ qtcBazettResult !== null ? (qtcBazettResult | number:'1.0-0') : 'N/A' }} ms</ion-note>
-        </ion-item>
-        <ion-item lines="none">
-          <ion-label>Fridericia</ion-label>
-          <ion-note slot="end" [color]="qtcFridericiaResult !== null ? 'primary' : 'danger'">{{ qtcFridericiaResult !== null ? (qtcFridericiaResult | number:'1.0-0') : 'N/A' }} ms</ion-note>
-        </ion-item>
-        <ion-item lines="none">
-          <ion-label>Hodges</ion-label>
-          <ion-note slot="end" [color]="qtcHodgesResult !== null ? 'primary' : 'danger'">{{ qtcHodgesResult !== null ? (qtcHodgesResult | number:'1.0-0') : 'N/A' }} ms</ion-note>
-        </ion-item>
-        <ion-item lines="none">
-          <ion-label>Framingham</ion-label>
-          <ion-note slot="end" [color]="qtcFraminghamResult !== null ? 'primary' : 'danger'">{{ qtcFraminghamResult !== null ? (qtcFraminghamResult | number:'1.0-0') : 'N/A' }} ms</ion-note>
-        </ion-item>
-      </ion-card-content>
-    </ion-card>
+  <div class="card-separator">
+    <ion-icon name="heart-outline"></ion-icon>
+  </div>
 
-    <div class="card-separator">
-      <ion-icon name="heart-outline"></ion-icon>
-    </div>
-
-    <!-- 10-Year Cardiovascular Risk Card -->
+  <form [formGroup]="tenYearsRiskForm">
     <ion-card>
       <ion-card-header>
         <ion-card-title>10-Year Cardiovascular Risk</ion-card-title>
@@ -66,7 +70,8 @@
         <ion-grid>
           <ion-row>
             <ion-col>
-              <app-form-field [control]="ageControl" label="Age" type="number" [errorMessages]="{ required: 'Age is required.', integer: 'Age must be an integer.', min: 'Age must be a non-negative number.' }"></app-form-field>
+              <app-form-field [control]="ageControl" label="Age" type="number"
+                [errorMessages]="{ required: 'Age is required.', integer: 'Age must be an integer.', min: 'Age must be a non-negative number.' }"></app-form-field>
             </ion-col>
             <ion-col>
               <ion-item fill="outline">
@@ -75,7 +80,8 @@
                   <ion-select-option value="Male">Male</ion-select-option>
                   <ion-select-option value="Female">Female</ion-select-option>
                 </ion-select>
-                <ion-note slot="error" *ngIf="sexControl.hasError('required') && sexControl.touched">Sex is required.</ion-note>
+                <ion-note slot="error" *ngIf="sexControl.hasError('required') && sexControl.touched">Sex is
+                  required.</ion-note>
               </ion-item>
             </ion-col>
           </ion-row>
@@ -92,15 +98,18 @@
           </ion-row>
           <ion-row>
             <ion-col>
-              <app-form-field [control]="totalCholesterolControl" label="Total Cholesterol (mg/dL)" type="number" [errorMessages]="{ required: 'Total cholesterol is required.', min: 'Total cholesterol must be a non-negative number.' }"></app-form-field>
+              <app-form-field [control]="totalCholesterolControl" label="Total Cholesterol (mg/dL)" type="number"
+                [errorMessages]="{ required: 'Total cholesterol is required.', min: 'Total cholesterol must be a non-negative number.' }"></app-form-field>
             </ion-col>
             <ion-col>
-              <app-form-field [control]="hdlCholesterolControl" label="HDL Cholesterol (mg/dL)" type="number" [errorMessages]="{ required: 'HDL cholesterol is required.', min: 'HDL cholesterol must be a non-negative number.' }"></app-form-field>
+              <app-form-field [control]="hdlCholesterolControl" label="HDL Cholesterol (mg/dL)" type="number"
+                [errorMessages]="{ required: 'HDL cholesterol is required.', min: 'HDL cholesterol must be a non-negative number.' }"></app-form-field>
             </ion-col>
           </ion-row>
           <ion-row>
             <ion-col>
-              <app-form-field [control]="framinghamSystolicBPControl" label="Systolic BP (mmHg)" type="number" [errorMessages]="{ required: 'Systolic BP is required.', min: 'Systolic BP must be a non-negative number.' }"></app-form-field>
+              <app-form-field [control]="framinghamSystolicBPControl" label="Systolic BP (mmHg)" type="number"
+                [errorMessages]="{ required: 'Systolic BP is required.', min: 'Systolic BP must be a non-negative number.' }"></app-form-field>
             </ion-col>
           </ion-row>
           <ion-row>
@@ -126,38 +135,44 @@
         </ion-grid>
       </ion-card-content>
     </ion-card>
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Results</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="result-section">
-          <ion-item lines="none">
-            <ion-label>Framingham Risk</ion-label>
-            <ion-note slot="end" [color]="framinghamResult !== null ? 'primary' : 'danger'">{{ framinghamResult !== null ? framinghamResult : 'N/A' }}%</ion-note>
-          </ion-item>
-          <ion-item lines="none">
-            <ion-label>Heart Age</ion-label>
-            <ion-note slot="end" [color]="framinghamHeartAge !== null ? 'primary' : 'danger'">{{ framinghamHeartAge !== null ? framinghamHeartAge : 'N/A' }}</ion-note>
-          </ion-item>
-          <ion-item lines="none">
-            <ion-label>ASCVD Risk</ion-label>
-            <ion-note slot="end" [color]="ascvdRisk !== null ? 'primary' : 'danger'">{{ ascvdRisk !== null ? (ascvdRisk | number:'1.1-1') : 'N/A' }}%</ion-note>
-          </ion-item>
-          <ion-item lines="none" *ngIf="showFraminghamAgeWarning">
-            <ion-label color="warning" class="ion-text-wrap">
-              The Framingham risk score is validated for ages 30-74. The result may be inaccurate for other ages.
-            </ion-label>
-          </ion-item>
-        </div>
-      </ion-card-content>
-    </ion-card>
+  </form>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Results</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="result-section">
+        <ion-item lines="none">
+          <ion-label>Framingham Risk</ion-label>
+          <ion-note slot="end" [color]="framinghamResult !== null ? 'primary' : 'danger'">{{ framinghamResult !== null
+            ?
+            framinghamResult : 'N/A' }}%</ion-note>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label>Heart Age</ion-label>
+          <ion-note slot="end" [color]="framinghamHeartAge !== null ? 'primary' : 'danger'">{{ framinghamHeartAge !==
+            null ? framinghamHeartAge : 'N/A' }}</ion-note>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label>ASCVD Risk</ion-label>
+          <ion-note slot="end" [color]="ascvdRisk !== null ? 'primary' : 'danger'">{{ ascvdRisk !== null ? (ascvdRisk
+            |
+            number:'1.1-1') : 'N/A' }}%</ion-note>
+        </ion-item>
+        <ion-item lines="none" *ngIf="showFraminghamAgeWarning">
+          <ion-label color="warning" class="ion-text-wrap">
+            The Framingham risk score is validated for ages 30-74. The result may be inaccurate for other ages.
+          </ion-label>
+        </ion-item>
+      </div>
+    </ion-card-content>
+  </ion-card>
 
-    <div class="card-separator">
-      <ion-icon name="heart-outline"></ion-icon>
-    </div>
+  <div class="card-separator">
+    <ion-icon name="heart-outline"></ion-icon>
+  </div>
 
-    <!-- Mean Arterial Pressure (MAP) Card -->
+  <form [formGroup]="mapForm">
     <ion-card>
       <ion-card-header>
         <ion-card-title>Mean Arterial Pressure (MAP)</ion-card-title>
@@ -166,35 +181,39 @@
         <ion-grid>
           <ion-row>
             <ion-col>
-              <app-form-field [control]="mapSystolicBPControl" label="Systolic BP (mmHg)" type="number" [errorMessages]="{ required: 'Systolic BP is required.', min: 'Systolic BP must be a non-negative number.' }"></app-form-field>
+              <app-form-field [control]="mapSystolicBPControl" label="Systolic BP (mmHg)" type="number"
+                [errorMessages]="{ required: 'Systolic BP is required.', min: 'Systolic BP must be a non-negative number.' }"></app-form-field>
             </ion-col>
             <ion-col>
-              <app-form-field [control]="mapDiastolicBPControl" label="Diastolic BP (mmHg)" type="number" [errorMessages]="{ required: 'Diastolic BP is required.', min: 'Diastolic BP must be a non-negative number.' }"></app-form-field>
+              <app-form-field [control]="mapDiastolicBPControl" label="Diastolic BP (mmHg)" type="number"
+                [errorMessages]="{ required: 'Diastolic BP is required.', min: 'Diastolic BP must be a non-negative number.' }"></app-form-field>
             </ion-col>
           </ion-row>
         </ion-grid>
       </ion-card-content>
     </ion-card>
+  </form>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Results</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="result-section">
+        <ion-item lines="none">
+          <ion-label>Result</ion-label>
+          <ion-note slot="end" [color]="mapResult !== null ? 'primary' : 'danger'">{{ mapResult !== null ? (mapResult
+            |
+            number:'1.0-0') : 'N/A' }} mmHg</ion-note>
+        </ion-item>
+      </div>
+    </ion-card-content>
+  </ion-card>
 
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Results</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="result-section">
-          <ion-item lines="none">
-            <ion-label>Result</ion-label>
-            <ion-note slot="end" [color]="mapResult !== null ? 'primary' : 'danger'">{{ mapResult !== null ? (mapResult | number:'1.0-0') : 'N/A' }} mmHg</ion-note>
-          </ion-item>
-        </div>
-      </ion-card-content>
-    </ion-card>
+  <div class="card-separator">
+    <ion-icon name="heart-outline"></ion-icon>
+  </div>
 
-    <div class="card-separator">
-      <ion-icon name="heart-outline"></ion-icon>
-    </div>
-
-    <!-- Cardiac Axis Card -->
+  <form [formGroup]="cardiacAxisForm">
     <ion-card>
       <ion-card-header>
         <ion-card-title>Cardiac Axis</ion-card-title>
@@ -206,46 +225,46 @@
               <ion-item fill="outline">
                 <ion-label position="floating">Lead I QRS</ion-label>
                 <ion-select [formControl]="leadIControl" (ionBlur)="leadIControl.markAsTouched()">
-                  <ion-select-option value="positive">Positive</ion-select-option>
-                  <ion-select-option value="negative">Negative</ion-select-option>
+                  <ion-select-option [value]="LeadSign.Positive">Positive</ion-select-option>
+                  <ion-select-option [value]="LeadSign.Negative">Negative</ion-select-option>
                 </ion-select>
-                <ion-note slot="error" *ngIf="leadIControl.hasError('required') && leadIControl.touched">Lead I QRS is required.</ion-note>
               </ion-item>
             </ion-col>
             <ion-col>
               <ion-item fill="outline">
                 <ion-label position="floating">Lead aVF QRS</ion-label>
                 <ion-select [formControl]="leadAVFControl" (ionBlur)="leadAVFControl.markAsTouched()">
-                  <ion-select-option value="positive">Positive</ion-select-option>
-                  <ion-select-option value="negative">Negative</ion-select-option>
+                  <ion-select-option [value]="LeadSign.Positive">Positive</ion-select-option>
+                  <ion-select-option [value]="LeadSign.Negative">Negative</ion-select-option>
                 </ion-select>
-                <ion-note slot="error" *ngIf="leadAVFControl.hasError('required') && leadAVFControl.touched">Lead aVF QRS is required.</ion-note>
               </ion-item>
             </ion-col>
           </ion-row>
         </ion-grid>
       </ion-card-content>
     </ion-card>
+  </form>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Results</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="result-section">
+        <ion-item lines="none">
+          <ion-label>Result</ion-label>
+          <ion-note slot="end" [color]="cardiacAxisResult !== null ? 'primary' : 'danger'">{{ cardiacAxisResult ||
+            'N/A'
+            }}</ion-note>
+        </ion-item>
+      </div>
+    </ion-card-content>
+  </ion-card>
 
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Results</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="result-section">
-          <ion-item lines="none">
-            <ion-label>Result</ion-label>
-            <ion-note slot="end" [color]="cardiacAxisResult !== null ? 'primary' : 'danger'">{{ cardiacAxisResult || 'N/A' }}</ion-note>
-          </ion-item>
-        </div>
-      </ion-card-content>
-    </ion-card>
+  <div class="card-separator">
+    <ion-icon name="heart-outline"></ion-icon>
+  </div>
 
-    <div class="card-separator">
-      <ion-icon name="heart-outline"></ion-icon>
-    </div>
-
-    <!-- Revised Cardiac Risk Index (Lee Index) Card -->
+  <form [formGroup]="leeForm">
     <ion-card>
       <ion-card-header>
         <ion-card-title>Revised Cardiac Risk Index (Lee Index)</ion-card-title>
@@ -279,24 +298,25 @@
         </ion-list>
       </ion-card-content>
     </ion-card>
-
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Results</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="result-section">
-          <ion-item lines="none">
-            <ion-label>Lee Score</ion-label>
-            <ion-note slot="end" [color]="leeScore !== null ? 'primary' : 'danger'">{{ leeScore !== null ? leeScore : 'N/A' }}</ion-note>
-          </ion-item>
-          <ion-item lines="none">
-            <ion-label>Risk of Major Cardiac Complications</ion-label>
-            <ion-note slot="end" [color]="leeRiskPercentage !== null ? 'primary' : 'danger'">{{ leeRiskPercentage !== null ? (leeRiskPercentage | number:'1.1-1') : 'N/A' }}%</ion-note>
-          </ion-item>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
   </form>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Results</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="result-section">
+        <ion-item lines="none">
+          <ion-label>Lee Score</ion-label>
+          <ion-note slot="end" [color]="leeScore !== null ? 'primary' : 'danger'">{{ leeScore !== null ? leeScore :
+            'N/A' }}</ion-note>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label>Risk of Major Cardiac Complications</ion-label>
+          <ion-note slot="end" [color]="leeRiskPercentage !== null ? 'primary' : 'danger'">{{ leeRiskPercentage !==
+            null
+            ? (leeRiskPercentage | number:'1.1-1') : 'N/A' }}%</ion-note>
+        </ion-item>
+      </div>
+    </ion-card-content>
+  </ion-card>
 </ion-content>
