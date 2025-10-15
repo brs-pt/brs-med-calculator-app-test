@@ -34,14 +34,32 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { heartOutline } from 'ionicons/icons';
-import { integerValidator } from '../../utils/calculator.utils';
-import { FormFieldComponent } from '../form-field/form-field.component';
-import { calculateAscvdRisk } from './ascvd-risk.utils';
+import { calculateAscvdRisk } from '../../utils/cardiac-calculator/ascvd-risk.utils';
+import { calculateCardiacAxis } from '../../utils/cardiac-calculator/cardiac-axis.utils';
+import { LeadSign } from '../../utils/cardiac-calculator/cardiac-calculator.enums';
 import {
   calculateFraminghamPoints,
   calculateFraminghamRiskFromPoints,
   calculateHeartAge
-} from './framingham-risk.utils';
+} from '../../utils/cardiac-calculator/framingham-risk.utils';
+import {
+  calculateLeeRiskPercentage,
+  calculateLeeScore
+} from '../../utils/cardiac-calculator/lee-index.utils';
+import { calculateMAP } from '../../utils/cardiac-calculator/map.utils';
+import {
+  getRrInterval,
+  qtcBazzetFormula,
+  qtcFraminghamFormula,
+  qtcFridericiaFormula,
+  qtcHodgesFormula
+} from '../../utils/cardiac-calculator/qt-corrected.utils';
+import {
+  getFormValues,
+  hasNullValues
+} from '../../utils/common/form-values.utils';
+import { integerValidator } from '../../utils/common/validators.utils';
+import { FormFieldComponent } from '../form-field/form-field.component';
 
 @Component({
   selector: 'app-cardiac-calculator',
@@ -77,53 +95,69 @@ import {
 })
 export class CardiacCalculatorComponent implements OnInit {
 
-  cardiacForm: FormGroup = new FormGroup({
-    // QTc
-    qtInterval: new FormControl(null, [Validators.min(0)]),
-    heartRate: new FormControl(null, [Validators.min(0)]),
+  public LeadSign = LeadSign;
 
-    // Framingham & ASCVD
-    age: new FormControl(null, [Validators.required, Validators.min(0), integerValidator()]),
-    sex: new FormControl(null, [Validators.required]),
-    race: new FormControl(null),
-    totalCholesterol: new FormControl(null, [Validators.required, Validators.min(0)]),
-    hdlCholesterol: new FormControl(null, [Validators.required, Validators.min(0)]),
-    framinghamSystolicBP: new FormControl(null, [Validators.required, Validators.min(0)]),
-    onHypertensionTreatment: new FormControl(false),
-    isSmoker: new FormControl(false),
-    hasDiabetes: new FormControl(false),
+  qtcForm: FormGroup = new FormGroup(
+    {
+      qtInterval: new FormControl(null, [Validators.required, Validators.min(0)]),
+      heartRate: new FormControl(null, [Validators.required, Validators.min(0)]),
+    }
+  )
 
-    // MAP
-    mapSystolicBP: new FormControl(null, [Validators.required, Validators.min(0)]),
-    mapDiastolicBP: new FormControl(null, [Validators.required, Validators.min(0)]),
+  tenYearsRiskForm: FormGroup = new FormGroup(
+    {
+      age: new FormControl(null, [Validators.required, Validators.min(0), integerValidator()]),
+      sex: new FormControl(null, [Validators.required]),
+      race: new FormControl(null),
+      totalCholesterol: new FormControl(null, [Validators.required, Validators.min(0)]),
+      hdlCholesterol: new FormControl(null, [Validators.required, Validators.min(0)]),
+      framinghamSystolicBP: new FormControl(null, [Validators.required, Validators.min(0)]),
+      onHypertensionTreatment: new FormControl(false),
+      isSmoker: new FormControl(false),
+      hasDiabetes: new FormControl(false),
+    }
+  )
 
-    // Cardiac Axis
-    leadI: new FormControl(null, [Validators.required]),
-    leadAVF: new FormControl(null, [Validators.required]),
+  mapForm: FormGroup = new FormGroup(
+    {
+      mapSystolicBP: new FormControl(null, [Validators.required, Validators.min(0)]),
+      mapDiastolicBP: new FormControl(null, [Validators.required, Validators.min(0)]),
+    }
+  )
 
-    // Lee Index
-    isHighRiskSurgery: new FormControl(false),
-    hasHistoryOfIschemicHeartDisease: new FormControl(false),
-    hasHistoryOfCongestiveHeartFailure: new FormControl(false),
-    hasHistoryOfCerebrovascularDisease: new FormControl(false),
-    isUsingInsulin: new FormControl(false),
-    hasPreoperativeCreatinineGreaterThan2: new FormControl(false),
-  });
+  cardiacAxisForm: FormGroup = new FormGroup(
+    {
+      leadI: new FormControl(null, [Validators.required]),
+      leadAVF: new FormControl(null, [Validators.required]),
+    }
+  )
 
-  get qtIntervalControl() { return this.cardiacForm.get('qtInterval') as FormControl; }
-  get heartRateControl() { return this.cardiacForm.get('heartRate') as FormControl; }
-  get ageControl() { return this.cardiacForm.get('age') as FormControl; }
-  get totalCholesterolControl() { return this.cardiacForm.get('totalCholesterol') as FormControl; }
-  get hdlCholesterolControl() { return this.cardiacForm.get('hdlCholesterol') as FormControl; }
-  get framinghamSystolicBPControl() { return this.cardiacForm.get('framinghamSystolicBP') as FormControl; }
-  get mapSystolicBPControl() { return this.cardiacForm.get('mapSystolicBP') as FormControl; }
-  get mapDiastolicBPControl() { return this.cardiacForm.get('mapDiastolicBP') as FormControl; }
+  leeForm: FormGroup = new FormGroup(
+    {
+      isHighRiskSurgery: new FormControl(false),
+      hasHistoryOfIschemicHeartDisease: new FormControl(false),
+      hasHistoryOfCongestiveHeartFailure: new FormControl(false),
+      hasHistoryOfCerebrovascularDisease: new FormControl(false),
+      isUsingInsulin: new FormControl(false),
+      hasPreoperativeCreatinineGreaterThan2: new FormControl(false),
+    }
+  );
 
-  get sexControl() { return this.cardiacForm.get('sex') as FormControl; }
-  get leadIControl() { return this.cardiacForm.get('leadI') as FormControl; }
-  get leadAVFControl() { return this.cardiacForm.get('leadAVF') as FormControl; }
+  get qtIntervalControl() { return this.qtcForm.get('qtInterval') as FormControl; }
+  get heartRateControl() { return this.qtcForm.get('heartRate') as FormControl; }
 
-  // Results
+  get ageControl() { return this.tenYearsRiskForm.get('age') as FormControl; }
+  get totalCholesterolControl() { return this.tenYearsRiskForm.get('totalCholesterol') as FormControl; }
+  get hdlCholesterolControl() { return this.tenYearsRiskForm.get('hdlCholesterol') as FormControl; }
+  get framinghamSystolicBPControl() { return this.tenYearsRiskForm.get('framinghamSystolicBP') as FormControl; }
+  get sexControl() { return this.tenYearsRiskForm.get('sex') as FormControl; }
+
+  get mapSystolicBPControl() { return this.mapForm.get('mapSystolicBP') as FormControl; }
+  get mapDiastolicBPControl() { return this.mapForm.get('mapDiastolicBP') as FormControl; }
+
+  get leadIControl() { return this.cardiacAxisForm.get('leadI') as FormControl; }
+  get leadAVFControl() { return this.cardiacAxisForm.get('leadAVF') as FormControl; }
+
   qtcBazettResult: number | null = null;
   qtcFridericiaResult: number | null = null;
   qtcHodgesResult: number | null = null;
@@ -142,99 +176,136 @@ export class CardiacCalculatorComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.cardiacForm.valueChanges.subscribe(() => this.calculate());
-    this.calculate();
+    this.qtcForm.valueChanges.subscribe(() => this.calculateQTc());
+    this.mapForm.valueChanges.subscribe(() => this.calculateMAP());
+    this.cardiacAxisForm.valueChanges.subscribe(() => this.calculateCardiacAxis());
+    this.tenYearsRiskForm.valueChanges.subscribe(() => this.calculateTenYearsRisk());
+    this.leeForm.valueChanges.subscribe(() => this.calculateLeeIndex());
+    this.calculateQTc();
+    this.calculateMAP();
+    this.calculateCardiacAxis();
+    this.calculateTenYearsRisk();
+    this.calculateLeeIndex();
   }
 
-  calculate() {
-    const formValues: { [key: string]: any } = {};
-    for (const key of Object.keys(this.cardiacForm.controls)) {
-      const control = this.cardiacForm.get(key);
-      formValues[key] = control?.valid ? control.value : null;
-    }
-
-    this.calculateQTc(formValues);
-    this.calculateMAP(formValues);
-    this.calculateCardiacAxis(formValues);
-    this.calculateFraminghamRisk(formValues);
-    this.calculateAscvdRisk(formValues);
-    this.calculateLeeIndex(formValues);
+  private calculateQTc() {
+    this._calculateQTc(getFormValues(this.qtcForm));
   }
 
-  private calculateLeeIndex(formValues: any): void {
-    const riskFactors = [
-      formValues.isHighRiskSurgery,
-      formValues.hasHistoryOfIschemicHeartDisease,
-      formValues.hasHistoryOfCongestiveHeartFailure,
-      formValues.hasHistoryOfCerebrovascularDisease,
-      formValues.isUsingInsulin,
-      formValues.hasPreoperativeCreatinineGreaterThan2
-    ];
-
-    this.leeScore = riskFactors.filter(Boolean).length;
-
-    const riskMap: { [key: number]: number } = {
-      0: 0.4,
-      1: 0.9,
-      2: 6.6,
-    };
-
-    this.leeRiskPercentage = this.leeScore >= 3 ? 11 : riskMap[this.leeScore];
+  private calculateMAP() {
+    this._calculateMAP(getFormValues(this.mapForm));
   }
 
-  private calculateAscvdRisk({ age, sex, race, totalCholesterol, hdlCholesterol, framinghamSystolicBP, onHypertensionTreatment, isSmoker, hasDiabetes }: any) {
-    if (age === null || sex === null || race === null || totalCholesterol === null || hdlCholesterol === null || framinghamSystolicBP === null) {
+  private calculateCardiacAxis() {
+    this._calculateCardiacAxis(getFormValues(this.cardiacAxisForm));
+  }
+
+  private calculateTenYearsRisk() {
+    const formValues = getFormValues(this.tenYearsRiskForm)
+    this._calculateAscvdRisk(formValues);
+    this._calculateFraminghamRisk(formValues);
+  }
+
+  private calculateLeeIndex() {
+    this._calculateLeeIndex(getFormValues(this.leeForm));
+  }
+
+  private _calculateLeeIndex(formValues: any): void {
+    this.leeScore = calculateLeeScore(formValues);
+    this.leeRiskPercentage = calculateLeeRiskPercentage(this.leeScore);
+  }
+
+  private _calculateAscvdRisk(
+    {
+      age,
+      sex,
+      race,
+      totalCholesterol,
+      hdlCholesterol,
+      framinghamSystolicBP,
+      onHypertensionTreatment,
+      isSmoker,
+      hasDiabetes
+    }: any
+  ) {
+    if (hasNullValues(age, sex, race, totalCholesterol, hdlCholesterol, framinghamSystolicBP)) {
       this.ascvdRisk = null;
     } else {
-      this.ascvdRisk = calculateAscvdRisk(age, sex, race, totalCholesterol, hdlCholesterol, framinghamSystolicBP, onHypertensionTreatment, isSmoker, hasDiabetes);
+      this.ascvdRisk = calculateAscvdRisk(
+        age,
+        sex,
+        race,
+        totalCholesterol,
+        hdlCholesterol,
+        framinghamSystolicBP,
+        onHypertensionTreatment,
+        isSmoker,
+        hasDiabetes
+      );
     }
   }
 
-  private calculateFraminghamRisk({ age, sex, totalCholesterol, hdlCholesterol, framinghamSystolicBP, isSmoker, hasDiabetes, onHypertensionTreatment }: any) {
-    if (age === null || sex === null || totalCholesterol === null || hdlCholesterol === null || framinghamSystolicBP === null) {
+  private _calculateFraminghamRisk(
+    {
+      age,
+      sex,
+      totalCholesterol,
+      hdlCholesterol,
+      framinghamSystolicBP,
+      isSmoker,
+      hasDiabetes,
+      onHypertensionTreatment
+    }: any
+  ) {
+    if (hasNullValues(age, sex, totalCholesterol, hdlCholesterol, framinghamSystolicBP)) {
       this.showFraminghamAgeWarning = false;
       this.framinghamResult = null;
       this.framinghamHeartAge = null;
     } else {
       this.showFraminghamAgeWarning = (age < 30 || age > 74);
-      const points = calculateFraminghamPoints(age, sex, hdlCholesterol, totalCholesterol, framinghamSystolicBP, onHypertensionTreatment, isSmoker, hasDiabetes);
+      const points = calculateFraminghamPoints(
+        age,
+        sex,
+        hdlCholesterol,
+        totalCholesterol,
+        framinghamSystolicBP,
+        onHypertensionTreatment,
+        isSmoker,
+        hasDiabetes
+      );
       this.framinghamResult = calculateFraminghamRiskFromPoints(points, sex)
       this.framinghamHeartAge = calculateHeartAge(points, sex);
     }
   }
 
-  private calculateQTc({ qtInterval, heartRate }: any) {
-    this.qtcBazettResult = null;
-    this.qtcFridericiaResult = null;
-    this.qtcHodgesResult = null;
-    this.qtcFraminghamResult = null;
-
-    if (qtInterval !== null && heartRate !== null && qtInterval * heartRate < 60000) {
-      const rrInterval = 60 / heartRate;
-      this.qtcBazettResult = qtInterval / Math.sqrt(rrInterval);
-      this.qtcFridericiaResult = qtInterval / Math.cbrt(rrInterval);
-      this.qtcHodgesResult = qtInterval + 1.75 * (heartRate - 60);
-      this.qtcFraminghamResult = qtInterval + 154 * (1 - rrInterval);
+  private _calculateQTc({ qtInterval, heartRate }: any) {
+    if (hasNullValues(qtInterval, heartRate)) {
+      this.qtcBazettResult = null;
+      this.qtcFridericiaResult = null;
+      this.qtcHodgesResult = null;
+      this.qtcFraminghamResult = null;
+    } else {
+      const rrInterval = getRrInterval(heartRate);
+      this.qtcBazettResult = qtcBazzetFormula(qtInterval, rrInterval);
+      this.qtcFridericiaResult = qtcFridericiaFormula(qtInterval, rrInterval);
+      this.qtcHodgesResult = qtcHodgesFormula(qtInterval, heartRate);
+      this.qtcFraminghamResult = qtcFraminghamFormula(qtInterval, rrInterval);
     }
   }
 
-  private calculateMAP({ mapSystolicBP, mapDiastolicBP }: any) {
-    this.mapResult = null;
-    if (mapSystolicBP && mapDiastolicBP) {
-      this.mapResult = mapDiastolicBP + (mapSystolicBP - mapDiastolicBP) / 3;
+  private _calculateMAP({ mapDiastolicBP, mapSystolicBP }: any) {
+    if (hasNullValues(mapSystolicBP, mapDiastolicBP)) {
+      this.mapResult = null;
+    } else {
+      this.mapResult = calculateMAP(mapDiastolicBP, mapSystolicBP)
     }
   }
 
-  private calculateCardiacAxis({ leadI, leadAVF }: any) {
-    this.cardiacAxisResult = null;
-    if (leadI === 'positive' && leadAVF === 'positive') {
-      this.cardiacAxisResult = 'Normal Axis (0° to +90°)';
-    } else if (leadI === 'positive' && leadAVF === 'negative') {
-      this.cardiacAxisResult = 'Left Axis Deviation (-1° to -90°)';
-    } else if (leadI === 'negative' && leadAVF === 'positive') {
-      this.cardiacAxisResult = 'Right Axis Deviation (+91° to +180°)';
-    } else if (leadI === 'negative' && leadAVF === 'negative') {
-      this.cardiacAxisResult = 'Extreme Axis Deviation (-91° to -180°)';
+  private _calculateCardiacAxis({ leadI, leadAVF }: any) {
+    if (hasNullValues(leadI, leadAVF)) {
+      this.cardiacAxisResult = null;
+    } else {
+      this.cardiacAxisResult = calculateCardiacAxis(leadI, leadAVF);
     }
   }
 }

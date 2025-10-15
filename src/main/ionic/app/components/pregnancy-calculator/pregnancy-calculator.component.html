@@ -21,30 +21,24 @@
       </ion-item>
 
       <ng-container *ngIf="methodControl.value === CalculationMethod.LMP">
-        <app-form-field
-          [control]="lmpDateControl"
-          label="LMP Date"
-          type="date"
-          [errorMessages]="{ required: 'LMP Date is required.' }">
-        </app-form-field>
+        <ion-item fill="outline">
+          <ion-label position="floating">LMP Date</ion-label>
+          <ion-datetime formControlName="lmpDate" presentation="date"></ion-datetime>
+        </ion-item>
       </ng-container>
 
       <ng-container *ngIf="methodControl.value === CalculationMethod.Conception">
-        <app-form-field
-          [control]="conceptionDateControl"
-          label="Conception Date"
-          type="date"
-          [errorMessages]="{ required: 'Conception Date is required.' }">
-        </app-form-field>
+        <ion-item fill="outline">
+          <ion-label position="floating">Conception Date</ion-label>
+          <ion-datetime formControlName="conceptionDate" presentation="date"></ion-datetime>
+        </ion-item>
       </ng-container>
 
       <ng-container *ngIf="methodControl.value === CalculationMethod.Ultrasound">
-        <app-form-field
-          [control]="ultrasoundDateControl"
-          label="Ultrasound Date"
-          type="date"
-          [errorMessages]="{ required: 'Ultrasound Date is required.' }">
-        </app-form-field>
+        <ion-item fill="outline">
+          <ion-label position="floating">Ultrasound Date</ion-label>
+          <ion-datetime formControlName="ultrasoundDate" presentation="date"></ion-datetime>
+        </ion-item>
         <ion-grid class="ion-no-padding">
           <ion-row>
             <ion-col>
@@ -52,7 +46,7 @@
                 [control]="gestationalAgeWeeksControl"
                 label="Gestational Age (Weeks)"
                 type="number"
-                [errorMessages]="{ required: 'Weeks are required.', min: 'Weeks must be non-negative.', nonInteger: 'Weeks must be an integer.' }">
+                [errorMessages]="{ required: 'Weeks are required.', min: 'Weeks must be non-negative.', integer: 'Weeks must be an integer.' }">
               </app-form-field>
             </ion-col>
             <ion-col>
@@ -60,7 +54,7 @@
                 [control]="gestationalAgeDaysControl"
                 label="Gestational Age (Days)"
                 type="number"
-                [errorMessages]="{ required: 'Days are required.', min: 'Days must be non-negative.', max: 'Days must be less than 7.', nonInteger: 'Days must be an integer.' }">
+                [errorMessages]="{ required: 'Days are required.', min: 'Days must be non-negative.', max: 'Days must be less than 7.', integer: 'Days must be an integer.' }">
               </app-form-field>
             </ion-col>
           </ion-row>
@@ -68,12 +62,10 @@
       </ng-container>
 
       <ng-container *ngIf="methodControl.value === CalculationMethod.IVF">
-        <app-form-field
-          [control]="ivfTransferDateControl"
-          label="IVF Transfer Date"
-          type="date"
-          [errorMessages]="{ required: 'IVF Transfer Date is required.' }">
-        </app-form-field>
+        <ion-item fill="outline">
+          <ion-label position="floating">IVF Transfer Date</ion-label>
+          <ion-datetime formControlName="ivfTransferDate" presentation="date"></ion-datetime>
+        </ion-item>
         <app-form-field
           [control]="embryoAgeDaysControl"
           label="Embryo Age (Days)"

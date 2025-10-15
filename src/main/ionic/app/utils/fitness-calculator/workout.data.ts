@@ -1,12 +1,26 @@
-import {
-  ScheduleItem,
-  RunningWorkoutLevel,
-  WeightliftingExercise,
-  WeightliftingWorkoutLevel,
-  WorkoutLevels,
-  WorkoutType,
-  WorkoutData
-} from './fitness-calculator.models';
+import { ActivityLevel } from "./fitness-calculator.enums";
+import { WorkoutData } from './fitness-calculator.models';
+
+export const workoutActivityLevelMap: any = {
+  running: {
+    beginner: ActivityLevel.LightlyActive,
+    intermediate: ActivityLevel.ModeratelyActive,
+    advanced: ActivityLevel.VeryActive,
+  },
+  weightlifting: {
+    beginner: ActivityLevel.LightlyActive,
+    intermediate: ActivityLevel.ModeratelyActive,
+    advanced: ActivityLevel.VeryActive,
+  }
+};
+
+export const activityLevelValue: any = {
+  [ActivityLevel.Sedentary]: 1,
+  [ActivityLevel.LightlyActive]: 2,
+  [ActivityLevel.ModeratelyActive]: 3,
+  [ActivityLevel.VeryActive]: 4,
+  [ActivityLevel.ExtraActive]: 5,
+};
 
 export const WORKOUT_DATA: WorkoutData = {
   running: {
